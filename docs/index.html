@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocsWeb 文档</title>
+  <meta name="description" content="DocsWeb 文档站点">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/docsify/core.min.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="sidebar-chevron-left sidebar-toggle-hamburger">
+  <div id="app">加载中…</div>
+  <noscript>本站需要启用 JavaScript 才能阅读。</noscript>
+
+  <script>
+    // ===== 站点配置：改名称、搜索文案等都在这里 =====
+    window.$docsify = {
+      // 侧边栏顶部的站点名。想用图片 logo：加一行 logo: 'assets/logo.svg'
+      name: '<span class="site-name">DOCS WEB</span><span class="site-sub">文档</span>',
+      nameLink: '#/',
+      pageTitleFormatter: () => 'DocsWeb 文档', // 浏览器标签页标题的后缀
+
+      loadSidebar: true,
+      alias: { '/.*/_sidebar.md': '/_sidebar.md' }, // 所有目录共用同一份侧边栏
+      subMaxLevel: 2,      // 当前页在侧边栏里展开到第几级标题；0 = 不展开
+      relativePath: true,  // 正文里的链接相对当前文件，编辑器和 GitHub 上也能点
+      auto2top: true,
+      notFoundPage: '_404.md',
+      skipLink: '跳到正文',
+
+      search: {
+        placeholder: '搜索',
+        noData: '没有找到结果',
+        depth: 3,
+        resultSource: 'page', // 结果里注明所在页面
+        insertAfter: '.app-name',
+        // 搜索索引缓存在访客浏览器里：线上 1 小时，本地预览不缓存
+        maxAge: /^(localhost|127\.)/.test(location.hostname) ? 0 : 60 * 60 * 1000,
+      },
+      copyCode: { buttonText: '复制', successText: '已复制', errorText: '复制失败' },
+    };
+  </script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="assets/plugins.js"></script>
+  <script src="vendor/docsify/docsify.min.js"></script>
+  <script src="vendor/docsify/search.min.js"></script>
+  <script src="vendor/docsify/zoom-image.min.js"></script>
+  <script src="vendor/docsify-copy-code/docsify-copy-code.min.js"></script>
+  <!-- 代码高亮语言。增删时同步修改 scripts/vendor.mjs -->
+  <script src="vendor/prismjs/prism-c.min.js"></script>
+  <script src="vendor/prismjs/prism-cpp.min.js"></script>
+  <script src="vendor/prismjs/prism-python.min.js"></script>
+  <script src="vendor/prismjs/prism-matlab.min.js"></script>
+  <script src="vendor/prismjs/prism-bash.min.js"></script>
+  <script src="vendor/prismjs/prism-json.min.js"></script>
+  <script src="vendor/prismjs/prism-markdown.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+/* 在 docsify core 主题之上的定制。改配色先看 :root 里的变量。 */
+
+:root {
+  --theme-color: #0b85d7;
+  --color-text: #3b3b3b;
+  --font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-weight: 400;
+  --line-height: 1.75;
+  --modular-scale: 1.2;
+  --font-size-xxxl: 27px; /* h1 */
+  --font-size-xxl: 22px;  /* h2 */
+  --font-size-xl: 18px;   /* h3 */
+  --content-max-width: 800px;
+  --link-color: var(--theme-color);
+  --link-underline-color: transparent;
+  --link-underline-color-hover: var(--theme-color);
+  --link-underline-thickness: 1px;
+
+  --sidebar-width: 280px;
+  --sidebar-bg: #f7f7f7;
+  --sidebar-border-color: #e3e3e3;
+  --sidebar-font-size: 15px;
+  --sidebar-link-spacing: 0.6em;
+  --sidebar-toggle-alignment: start;
+  --sidebar-toggle-height: 36px;
+  --sidebar-toggle-width: 36px;
+  --sidebar-toggle-margin-block: 16px;
+  --sidebar-toggle-bg: #e0e0e0;
+  --sidebar-toggle-color: #666;
+}
+
+:root:has(body.sidebar-chevron-left) {
+  --sidebar-chevron-collapsed-color: #a8a8a8;
+  /* 没有子项的当前页保持灰色箭头，不用默认的圆点 */
+  --sidebar-pagelink-bg-empty: var(--sidebar-pagelink-bg);
+}
+
+/* ---------- 侧边栏：站点名 ---------- */
+
+.sidebar .app-name { margin: 1.75rem 20px 1.5rem; line-height: 1.25; }
+.site-name {
+  display: block;
+  font-size: 27px;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.site-sub { display: block; font-size: 22px; letter-spacing: 0.1em; }
+
+/* ---------- 侧边栏：搜索框 ---------- */
+
+/* 搜索插件的样式在运行时插入，排在本文件之后，所以选择器都带上 .sidebar 提高优先级 */
+.sidebar .search { margin: 0 0 2rem; }
+.sidebar .search input {
+  height: 44px;
+  padding-left: 50px;
+  border-inline: 0;
+  border-radius: 0;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23999' stroke-width='1.5' stroke-linecap='round' viewBox='0 0 18 18'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m12.5 12.5 4 4'/%3E%3C/svg%3E")
+    22px center / 18px no-repeat;
+}
+.sidebar .search :is(.results-panel, .results-status) { margin: 0; padding-inline: 20px; }
+.sidebar .search .results-status:not(:empty) { padding-top: 1rem; }
+/* 有结果时隐藏插件写死的英文 “Found N results” */
+.sidebar .search .results-status:has(+ .results-panel:not(:empty)) { display: none; }
+
+/* ---------- 侧边栏：目录 ---------- */
+
+.sidebar-nav { padding-bottom: 3rem; }
+.sidebar-nav > hr { margin: 1.75rem var(--_sidebar-inset); }
+.sidebar-nav > ul > li.group > p {
+  margin-bottom: 1.1em;
+  color: var(--strong-color);
+  font-weight: 600;
+}
+/* 分组标题下的第一级页面与标题左对齐 */
+.sidebar-nav > ul > li.group > ul { padding-left: 0; }
+.sidebar-nav li { position: relative; }
+body.sidebar-chevron-left .sidebar-nav [data-fold] > ul:not(.app-sub-sidebar) { margin-left: 16px; }
+body.sidebar-chevron-left .sidebar-nav li li > ul.app-sub-sidebar { margin-left: 32px; }
+.sidebar-nav li a.page-link { border-radius: 0; }
+
+.sidebar-nav li[aria-current] > a { position: relative; color: var(--theme-color); }
+.sidebar-nav li[aria-current] > a::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 3px;
+  background: var(--theme-color);
+}
+.sidebar-nav .app-sub-sidebar { font-size: 14px; }
+
+/* 可折叠章节：盖在箭头上的透明按钮，箭头本身由主题画在链接背景上 */
+.sidebar-nav .fold-toggle {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: -8px;
+  width: 24px;
+  height: 1.75em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* Docsify 会隐藏 .collapse 下除链接外的一切，按钮要保留，否则收起后点不开 */
+.sidebar-nav [data-fold].collapse > .fold-toggle { display: inline-block; }
+.sidebar-nav [data-fold] > p { margin: 0; padding-left: var(--_inset); cursor: pointer; }
+.sidebar-nav [data-fold] > :is(a.page-link, p) { background: var(--sidebar-pagelink-bg-expanded); }
+.sidebar-nav [data-fold].collapse > :is(a.page-link, p) { display: block; background: var(--sidebar-pagelink-bg-collapsed); }
+/* 有子页面的章节只列子页面，不再混入本页标题 */
+.sidebar-nav [data-fold] > .app-sub-sidebar { display: none; }
+
+/* ---------- 正文 ---------- */
+
+.markdown-section h2 { padding-bottom: 0; border-bottom: 0; }
+.markdown-section > p { text-indent: 2em; }
+.markdown-section > p:has(> img, > br) { text-indent: 0; }
+
+.markdown-section figure { margin: 1.5rem auto; text-align: center; }
+.markdown-section figure img { display: block; margin-inline: auto; }
+.markdown-section figcaption {
+  margin-top: 0.5rem;
+  color: var(--color-mono-6);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.markdown-section figure:is(.left, .right) { width: min-content; margin-block: 0.4rem 0.75rem; }
+.markdown-section figure:is(.left, .right) img { max-width: 320px; }
+.markdown-section figure.right { float: right; margin-inline: 1.5rem 0; }
+.markdown-section figure.left { float: left; margin-inline: 0 1.5rem; }
+/* 浮动图片不侵入下一节 */
+.markdown-section :is(h1, h2, hr, .pager) { clear: both; }
+
+/* 修正 docsify 5.1.0：警告图标的 data URI 里 # 未转义，图标显示不出来 */
+.markdown-section .callout.warning {
+  --callout-charm-bg: #fcd34d center no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='15' height='15' fill='none' stroke='%23a16207' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M8 2.5v6.5M8 13v.01'/%3E%3C/svg%3E");
+}
+
+.markdown-section .math { margin-block: 1.25rem; overflow-x: auto; overflow-y: hidden; }
+.markdown-section .math .katex-display { margin: 0; padding-block: 0.25rem; }
+
+.markdown-section .pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-color);
+}
+.pager small { display: block; color: var(--color-mono-6); font-size: 13px; }
+.pager [rel='next'] { margin-left: auto; text-align: right; }
+
+@media (max-width: 640px) {
+  :root { --content-margin-inline: 20px; }
+  .sidebar-toggle { width: var(--sidebar-toggle-width); }
+  /* 让开左上角的菜单按钮 */
+  .markdown-section { margin-top: 64px; }
+  .markdown-section figure:is(.left, .right) { float: none; width: auto; margin-inline: auto; }
+  .markdown-section figure:is(.left, .right) img { max-width: 100%; }
+}

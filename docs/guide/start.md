@@ -1,0 +1,45 @@
+# 1 预览与配置
+
+## 本地预览
+
+需要 Node.js 20.11 或更高版本。在项目根目录执行：
+
+```bash
+npm install
+npm start
+```
+
+打开 `http://localhost:3000`。没有构建步骤，改完 Markdown 刷新浏览器就能看到结果。
+
+不想装 Node.js 的话，用 Python 也可以：
+
+```bash
+python -m http.server 3000 -d docs
+```
+
+> [!NOTE]
+> 不能直接双击打开 `index.html`。页面要通过 HTTP 读取 Markdown 文件，浏览器禁止 `file://` 页面这样做。
+
+## 目录结构
+
+```text
+docs/
+├── index.html        站点配置
+├── _sidebar.md       侧边栏目录
+├── README.md         首页（前言）
+├── foc/              示例教程，图片在 foc/img/
+├── guide/            使用说明
+├── assets/
+│   ├── style.css     主题样式
+│   └── plugins.js    公式、图注、章节折叠、翻页
+└── vendor/           第三方库，不要手改
+```
+
+## 常用配置
+
+| 想改什么 | 在哪里改 |
+| --- | --- |
+| 站点名称 | `docs/index.html` 里的 `name`、`pageTitleFormatter` 和 `<title>` |
+| 换成图片 logo | 在 `name` 旁边加一行 `logo: 'assets/logo.svg'` |
+| 主题色、字号、正文宽度 | `docs/assets/style.css` 开头的变量 |
+| 侧边栏里显示当前页的几级标题 | `docs/index.html` 里的 `subMaxLevel`，`0` 表示不显示 |

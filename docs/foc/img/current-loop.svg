@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="15" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><marker id="a333" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#333"/></marker></defs>
+<text x="48" y="75" fill="#333" text-anchor="middle" font-style="italic">i<tspan dy="-5" font-size="11">*</tspan><tspan dy="9" font-size="11">dq</tspan></text>
+<path d="M66 70 98 70" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<circle cx="112" cy="70" r="13" stroke="#333" stroke-width="1.5"/>
+<text x="112" y="75" fill="#333" text-anchor="middle" >−</text>
+<path d="M125 70 158 70" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="160" y="44" width="90" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="205" y="67" fill="#333" text-anchor="middle" >PI</text>
+<text x="205" y="86" fill="#666" text-anchor="middle" font-size="12">电流调节</text>
+<path d="M250 70 298 70" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="300" y="44" width="100" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="350" y="67" fill="#333" text-anchor="middle" >逆帕克</text>
+<text x="350" y="86" fill="#666" text-anchor="middle" font-size="12">dq → αβ</text>
+<path d="M400 70 448 70" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="450" y="44" width="100" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="500" y="67" fill="#333" text-anchor="middle" >SVPWM</text>
+<text x="500" y="86" fill="#666" text-anchor="middle" font-size="12">+ 逆变器</text>
+<path d="M550 70 638 70" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<circle cx="672" cy="70" r="32" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="672" y="75" fill="#333" text-anchor="middle" >电机</text>
+<text x="594" y="61" fill="#333" text-anchor="middle" ><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">abc</tspan></text>
+<text x="274" y="61" fill="#333" text-anchor="middle" ><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">dq</tspan></text>
+<text x="424" y="61" fill="#333" text-anchor="middle" ><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">αβ</tspan></text>
+<path d="M594 70V200H552" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="614" y="145" fill="#333" text-anchor="middle" ><tspan font-style="italic">i</tspan><tspan dy="4" font-size="11">abc</tspan></text>
+<rect x="450" y="174" width="100" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="500" y="197" fill="#333" text-anchor="middle" >克拉克</text>
+<text x="500" y="216" fill="#666" text-anchor="middle" font-size="12">abc → αβ</text>
+<path d="M450 200 402 200" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="424" y="191" fill="#333" text-anchor="middle" ><tspan font-style="italic">i</tspan><tspan dy="4" font-size="11">αβ</tspan></text>
+<rect x="300" y="174" width="100" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="350" y="197" fill="#333" text-anchor="middle" >帕克</text>
+<text x="350" y="216" fill="#666" text-anchor="middle" font-size="12">αβ → dq</text>
+<path d="M300 200H112V85" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="210" y="191" fill="#333" text-anchor="middle" ><tspan font-style="italic">i</tspan><tspan dy="4" font-size="11">dq</tspan></text>
+<path d="M672 102V252H350V228" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<path d="M350 174V98" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<text x="690" y="190" fill="#333" text-anchor="middle" font-style="italic">θ</text>
+<text x="362" y="141" fill="#333" text-anchor="middle" font-style="italic">θ</text>
+</svg>

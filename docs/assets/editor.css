@@ -1,0 +1,145 @@
+/* 在线编辑的界面。颜色沿用 style.css 里的变量。 */
+
+/* ---------- 按钮 ---------- */
+
+:is(.ed-bar, .ed-dialog) button[type] {
+  margin: 0;
+  padding: 0.35em 0.9em;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* Docsify 核心样式会给相邻按钮加左边距，这里统一用 gap */
+:is(.ed-bar, .ed-dialog) button[type] + button[type] { margin-left: 0; }
+:is(.ed-bar, .ed-dialog) button[type]:hover:not(:disabled) { border-color: var(--theme-color); color: var(--theme-color); outline: 0; }
+:is(.ed-bar, .ed-dialog) button.primary[type] { border-color: var(--theme-color); background: var(--theme-color); color: #fff; }
+:is(.ed-bar, .ed-dialog) button.primary[type]:hover:not(:disabled) { color: #fff; filter: brightness(0.92); }
+:is(.ed-bar, .ed-dialog) button:disabled { opacity: 0.4; cursor: not-allowed; }
+:is(.ed-bar, .ed-dialog) button[type]:focus-visible { outline: 2px solid var(--theme-color); outline-offset: 1px; }
+
+.sidebar button.ed-login-entry { margin: 0 20px 2rem; padding: 0; border: 0; background: none; color: #767676; font-size: 14px; }
+.sidebar button.ed-login-entry:hover { color: var(--theme-color); }
+
+/* ---------- 右上角工具条 ---------- */
+
+/* 窄屏横排、随页面滚走；正文右侧有空位时竖排并固定 */
+.ed-bar { position: absolute; z-index: 30; top: 14px; right: 16px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ed-chip { align-self: center; color: var(--color-mono-6); font-size: 13px; }
+body.ed-enabled .markdown-section#main { margin-top: 72px; }
+
+@media (min-width: 1400px) {
+  .ed-bar { position: fixed; top: 48px; flex-direction: column; width: 112px; }
+  .ed-chip { text-align: center; line-height: 1.5; }
+  body.ed-enabled .markdown-section#main { margin-top: var(--content-margin-inline); }
+}
+@media (max-width: 640px) {
+  .ed-bar { left: 52px; }
+  body:has(.sidebar.show) .ed-bar { visibility: hidden; }
+}
+@media (max-width: 420px) {
+  .ed-bar button[type] { padding-inline: 0.6em; }
+}
+@media print { .ed-bar, .ed-login-entry { display: none !important; } }
+
+/* ---------- 对话框 ---------- */
+
+.ed-dialog {
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-text);
+  box-shadow: 0 8px 40px rgb(0 0 0 / 25%);
+}
+.ed-dialog::backdrop { background: rgb(0 0 0 / 40%); }
+.ed-dialog header { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--border-color); }
+.ed-path { flex: 1; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ed-dialog input:not([type='checkbox']) {
+  width: 100%;
+  padding: 0.4em 0.6em;
+  border: 1px solid #c4c4c4;
+  border-radius: 4px;
+  background: #fff;
+}
+.ed-check { display: flex; align-items: baseline; gap: 0.5em; }
+.ed-check input { flex: none; }
+
+.ed-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; background: #eaf4fb; font-size: 14px; }
+.ed-notice.error { background: #fdecea; color: #a4262c; }
+.ed-notice[hidden] { display: none; }
+
+/* 登录 */
+.ed-login { width: min(480px, calc(100vw - 32px)); margin: auto; }
+.ed-login form { display: grid; gap: 12px; padding: 24px; }
+.ed-login :is(h2, p, ol) { margin: 0; }
+.ed-login h2 { font-size: 20px; font-weight: 600; }
+.ed-login ol { padding-left: 1.4em; }
+.ed-login b { font-weight: 600; }
+.ed-login .ed-notice { border-radius: 4px; }
+.ed-login .ed-check { font-size: 14px; }
+.ed-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* 正文编辑 */
+.ed-page { width: calc(100vw - 32px); height: calc(100dvh - 32px); margin: auto; }
+.ed-page[open] { display: flex; flex-direction: column; }
+.ed-tools { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 12px; border-bottom: 1px solid var(--border-color); background: #fafafa; }
+.ed-tools button[type] { border-color: transparent; background: none; }
+.ed-panes { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+.ed-text {
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  border: 0;
+  border-right: 1px solid var(--border-color);
+  border-radius: 0;
+  background: #fff;
+  color: var(--color-text);
+  font-family: var(--font-family-mono), var(--font-family);
+  font-size: 15px;
+  line-height: 1.7;
+  resize: none;
+}
+.ed-text:focus { outline: 0; }
+.ed-preview.markdown-section { width: auto; max-width: none; min-width: 0; margin: 0; padding: 20px 28px 60px; overflow: auto; }
+.ed-toggle[type] { display: none; }
+
+@media (max-width: 800px) {
+  .ed-page { width: 100vw; height: 100dvh; border-radius: 0; }
+  .ed-toggle[type] { display: inline-block; }
+  .ed-panes { grid-template-columns: 1fr; }
+  .ed-text { font-size: 16px; } /* 小于 16px 时 iOS 会自动放大页面 */
+  .ed-page:not(.show-preview) .ed-preview, .ed-page.show-preview .ed-text { display: none; }
+}
+
+/* 侧边栏编辑 */
+.ed-sidebar { width: min(860px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; }
+.ed-sidebar[open] { display: flex; flex-direction: column; }
+.ed-tree { flex: 1; min-height: 120px; padding: 12px 16px; overflow: auto; }
+.ed-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 200px) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0 3px calc(var(--depth) * 24px);
+}
+.ed-row.group:not(:first-child) { margin-top: 16px; }
+.ed-row.group .ed-title { font-weight: 600; }
+.ed-file { overflow: hidden; color: #767676; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+input.ed-file { color: inherit; }
+.ed-row-actions { display: flex; gap: 2px; }
+.ed-row-actions button[type] { width: 30px; height: 30px; padding: 0; border-color: transparent; }
+.ed-foot { display: grid; justify-items: start; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border-color); }
+.ed-orphans { font-size: 14px; }
+.ed-orphans small { display: block; margin-left: 1.6em; color: #767676; }
+.ed-orphans[hidden] { display: none; }
+
+@media (max-width: 700px) {
+  .ed-row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 0 8px calc(var(--depth) * 14px); border-bottom: 1px solid var(--border-color); }
+  .ed-row-actions button[type] { width: 40px; height: 40px; }
+  .ed-dialog input:not([type='checkbox']) { font-size: 16px; }
+}

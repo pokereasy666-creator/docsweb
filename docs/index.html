@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="vendor/docsify/core.min.css">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/editor.css">
 </head>
 <body class="sidebar-chevron-left sidebar-toggle-hamburger">
   <div id="app">加载中…</div>
@@ -39,11 +40,14 @@
         // 搜索索引缓存在访客浏览器里：线上 1 小时，本地预览不缓存
         maxAge: /^(localhost|127\.)/.test(location.hostname) ? 0 : 60 * 60 * 1000,
       },
+      // 在线编辑：保存时提交到哪个仓库、哪个分支、哪个目录。删掉这一项就关闭在线编辑
+      editor: { repo: 'pokereasy666-creator/docsweb', branch: 'main', dir: 'docs' },
       copyCode: { buttonText: '复制', successText: '已复制', errorText: '复制失败' },
     };
   </script>
   <script src="vendor/katex/katex.min.js"></script>
   <script src="assets/plugins.js"></script>
+  <script src="assets/editor.js"></script>
   <script src="vendor/docsify/docsify.min.js"></script>
   <script src="vendor/docsify/search.min.js"></script>
   <script src="vendor/docsify/zoom-image.min.js"></script>

@@ -14,3 +14,4 @@
   - [2 编辑侧边栏](/guide/sidebar.md)
   - [3 写作语法](/guide/writing.md)
   - [4 部署上线](/guide/deploy.md)
+  - [5 在线编辑](/guide/edit.md)

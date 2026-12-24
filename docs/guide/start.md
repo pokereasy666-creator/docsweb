@@ -31,7 +31,8 @@ docs/
 ├── guide/            使用说明
 ├── assets/
 │   ├── style.css     主题样式
-│   └── plugins.js    公式、图注、章节折叠、翻页
+│   ├── plugins.js    公式、图注、章节折叠、翻页
+│   └── editor.js     在线编辑（样式在 editor.css）
 └── vendor/           第三方库，不要手改
 ```
 

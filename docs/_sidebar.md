@@ -1,5 +1,4 @@
-- FOC 算法基础（示例）
-  - [前言](/)
+- FOC 算法基础
   - [1 三相电流与旋转磁场](/foc/three-phase.md)
   - [2 坐标变换](/foc/transforms.md)
     - [2.1 克拉克变换](/foc/clarke.md)

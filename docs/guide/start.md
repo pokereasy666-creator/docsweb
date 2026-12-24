@@ -40,6 +40,6 @@ docs/
 | 想改什么 | 在哪里改 |
 | --- | --- |
 | 站点名称 | `docs/index.html` 里的 `name`、`pageTitleFormatter` 和 `<title>` |
-| 换成图片 logo | 在 `name` 旁边加一行 `logo: 'assets/logo.svg'` |
+| 换成图片 logo | 把 `name` 改成不带标签的纯文字，例如 `name: '我的文档'`，再加一行 `logo: 'assets/logo.svg'` |
 | 主题色、字号、正文宽度 | `docs/assets/style.css` 开头的变量 |
 | 侧边栏里显示当前页的几级标题 | `docs/index.html` 里的 `subMaxLevel`，`0` 表示不显示 |

@@ -38,6 +38,7 @@
 /* ---------- 侧边栏：站点名 ---------- */
 
 .sidebar .app-name { margin: 1.75rem 20px 1.5rem; line-height: 1.25; }
+.sidebar .app-name img { margin-inline: auto; }
 .site-name {
   display: block;
   font-size: 27px;

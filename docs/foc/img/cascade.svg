@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="15" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><marker id="a333" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#333"/></marker></defs>
+<text x="22" y="65" fill="#333" text-anchor="middle"><tspan font-style="italic">θ</tspan><tspan dy="-5" font-size="11">*</tspan><tspan dy="9" font-size="11">m</tspan></text>
+<path d="M40 60 62 60" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<circle cx="76" cy="60" r="13" stroke="#333" stroke-width="1.5"/>
+<text x="76" y="65" fill="#333" text-anchor="middle">−</text>
+<path d="M89 60 108 60" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="110" y="34" width="84" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="152" y="57" fill="#333" text-anchor="middle">位置环</text>
+<text x="152" y="76" fill="#666" text-anchor="middle" font-size="12">P</text>
+<path d="M194 60 236 60" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="214" y="49" fill="#333" text-anchor="middle"><tspan font-style="italic">ω</tspan><tspan dy="-5" font-size="11">*</tspan><tspan dy="9" font-size="11">m</tspan></text>
+<circle cx="250" cy="60" r="13" stroke="#333" stroke-width="1.5"/>
+<text x="250" y="65" fill="#333" text-anchor="middle">−</text>
+<path d="M263 60 282 60" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="284" y="34" width="84" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="326" y="57" fill="#333" text-anchor="middle">速度环</text>
+<text x="326" y="76" fill="#666" text-anchor="middle" font-size="12">PI</text>
+<path d="M368 60 414 60" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="390" y="51" fill="#333" text-anchor="middle"><tspan font-style="italic">i</tspan><tspan dy="-5" font-size="11">*</tspan><tspan dy="9" font-size="11">q</tspan></text>
+<circle cx="428" cy="60" r="13" stroke="#333" stroke-width="1.5"/>
+<text x="428" y="65" fill="#333" text-anchor="middle">−</text>
+<path d="M441 60 460 60" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="462" y="34" width="84" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="504" y="57" fill="#333" text-anchor="middle">电流环</text>
+<text x="504" y="76" fill="#666" text-anchor="middle" font-size="12">PI</text>
+<path d="M546 60 584 60" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="565" y="51" fill="#333" text-anchor="middle"><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">q</tspan></text>
+<rect x="586" y="34" width="72" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="622" y="57" fill="#333" text-anchor="middle">逆帕克</text>
+<text x="622" y="76" fill="#666" text-anchor="middle" font-size="12">+ SVPWM</text>
+<path d="M658 60 688 60" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<circle cx="720" cy="60" r="30" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="720" y="65" fill="#333" text-anchor="middle">电机</text>
+<path d="M702 84V132H428V75" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<text x="565" y="123" fill="#333" text-anchor="middle" font-size="13"><tspan font-style="italic">i</tspan><tspan dy="4" font-size="10">q</tspan><tspan dy="-4">：采样电流后做帕克变换</tspan></text>
+<path d="M720 90V180H250V75" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<text x="565" y="171" fill="#333" text-anchor="middle" font-size="13"><tspan font-style="italic">ω</tspan><tspan dy="4" font-size="10">m</tspan><tspan dy="-4">：角度差分后滤波</tspan></text>
+<path d="M738 84V228H76V75" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<text x="565" y="219" fill="#333" text-anchor="middle" font-size="13"><tspan font-style="italic">θ</tspan><tspan dy="4" font-size="10">m</tspan><tspan dy="-4">：编码器</tspan></text>
+</svg>

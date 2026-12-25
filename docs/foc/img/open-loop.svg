@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" width="760" height="150" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="15" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><marker id="a333" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#333"/></marker></defs>
+<text x="34" y="80" fill="#333" text-anchor="middle"><tspan font-style="italic">ω</tspan><tspan dy="-5" font-size="11">*</tspan><tspan dy="9" font-size="11">m</tspan></text>
+<path d="M54 75 88 75" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="90" y="49" width="90" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="135" y="72" fill="#333" text-anchor="middle">乘极对数</text>
+<text x="135" y="91" fill="#666" text-anchor="middle" font-size="12">得到电角速度</text>
+<path d="M180 75 218 75" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="220" y="49" width="90" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="265" y="72" fill="#333" text-anchor="middle">积分</text>
+<text x="265" y="91" fill="#666" text-anchor="middle" font-size="12">累加角度</text>
+<path d="M310 75 358 75" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="334" y="66" fill="#333" text-anchor="middle" font-style="italic">θ</text>
+<rect x="360" y="49" width="100" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="410" y="72" fill="#333" text-anchor="middle">逆帕克</text>
+<text x="410" y="91" fill="#666" text-anchor="middle" font-size="12">dq → αβ</text>
+<path d="M460 75 508 75" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="484" y="66" fill="#333" text-anchor="middle"><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">αβ</tspan></text>
+<rect x="510" y="49" width="100" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="560" y="72" fill="#333" text-anchor="middle">SVPWM</text>
+<text x="560" y="91" fill="#666" text-anchor="middle" font-size="12">+ 逆变器</text>
+<path d="M610 75 672 75" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="641" y="66" fill="#333" text-anchor="middle"><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">abc</tspan></text>
+<circle cx="706" cy="75" r="32" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="706" y="80" fill="#333" text-anchor="middle">电机</text>
+<path d="M410 130 410 103" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="400" y="138" fill="#333" text-anchor="end"><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">q</tspan><tspan dy="-4"> 为固定值，</tspan><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">d</tspan><tspan dy="-4"> = 0</tspan></text>
+</svg>

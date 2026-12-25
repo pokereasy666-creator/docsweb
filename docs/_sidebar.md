@@ -1,10 +1,17 @@
 - FOC 算法基础
   - [1 三相电流与旋转磁场](/foc/three-phase.md)
+    - [1.1 合成矢量为什么会旋转](/foc/rotating-vector.md)
   - [2 坐标变换](/foc/transforms.md)
     - [2.1 克拉克变换](/foc/clarke.md)
     - [2.2 克拉克逆变换](/foc/inverse-clarke.md)
     - [2.3 帕克变换](/foc/park.md)
+    - [2.4 为什么需要帕克变换](/foc/why-park.md)
   - [3 电流闭环](/foc/current-loop.md)
+  - [4 电机如何持续旋转](/foc/torque-rotation.md)
+  - [5 开环速度控制](/foc/open-loop-velocity.md)
+  - [6 闭环位置控制](/foc/position-loop.md)
+    - [6.1 Kp 的计算与整定](/foc/position-kp.md)
+  - [7 常见疑问](/foc/faq.md)
 
 ---
 

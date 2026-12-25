@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 265" width="760" height="265" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="15" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><marker id="a333" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#333"/></marker></defs>
+<text x="34" y="75" fill="#333" text-anchor="middle"><tspan font-style="italic">θ</tspan><tspan dy="-5" font-size="11">*</tspan><tspan dy="9" font-size="11">m</tspan></text>
+<path d="M54 70 98 70" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<circle cx="112" cy="70" r="13" stroke="#333" stroke-width="1.5"/>
+<text x="112" y="75" fill="#333" text-anchor="middle">−</text>
+<path d="M125 70 158 70" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="160" y="44" width="100" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="210" y="67" fill="#333" text-anchor="middle">PD / PID</text>
+<text x="210" y="86" fill="#666" text-anchor="middle" font-size="12">位置调节</text>
+<path d="M260 70 308 70" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="284" y="61" fill="#333" text-anchor="middle"><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">q</tspan></text>
+<rect x="310" y="44" width="100" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="360" y="67" fill="#333" text-anchor="middle">逆帕克</text>
+<text x="360" y="86" fill="#666" text-anchor="middle" font-size="12">dq → αβ</text>
+<path d="M410 70 458 70" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="434" y="61" fill="#333" text-anchor="middle"><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">αβ</tspan></text>
+<rect x="460" y="44" width="100" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="510" y="67" fill="#333" text-anchor="middle">SVPWM</text>
+<text x="510" y="86" fill="#666" text-anchor="middle" font-size="12">+ 逆变器</text>
+<path d="M560 70 638 70" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<text x="599" y="61" fill="#333" text-anchor="middle"><tspan font-style="italic">u</tspan><tspan dy="4" font-size="11">abc</tspan></text>
+<circle cx="672" cy="70" r="32" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="672" y="75" fill="#333" text-anchor="middle">电机</text>
+<path d="M672 102V158" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<rect x="622" y="160" width="100" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="672" y="183" fill="#333" text-anchor="middle">编码器</text>
+<text x="672" y="202" fill="#666" text-anchor="middle" font-size="12">机械角度</text>
+<path d="M622 186H412" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<text x="517" y="177" fill="#333" text-anchor="middle"><tspan font-style="italic">θ</tspan><tspan dy="4" font-size="11">m</tspan></text>
+<rect x="290" y="160" width="120" height="52" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="350" y="183" fill="#333" text-anchor="middle">乘极对数</text>
+<text x="350" y="202" fill="#666" text-anchor="middle" font-size="12">减零点偏移</text>
+<path d="M360 160V98" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<text x="374" y="134" fill="#333" text-anchor="middle" font-style="italic">θ</text>
+<path d="M560 186V240H112V85" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<circle cx="560" cy="186" r="2.5" fill="#333" stroke="#333" stroke-width="1"/>
+<text x="210" y="231" fill="#333" text-anchor="middle"><tspan font-style="italic">θ</tspan><tspan dy="4" font-size="11">m</tspan></text>
+</svg>

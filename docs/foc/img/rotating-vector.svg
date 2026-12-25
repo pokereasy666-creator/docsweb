@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 245" width="760" height="245" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="15" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><marker id="ae08a00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#e08a00"/></marker><marker id="ad6453d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#d6453d"/></marker><marker id="a2e9e5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#2e9e5b"/></marker><marker id="a0b85d7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#0b85d7"/></marker></defs>
+<circle cx="95" cy="108" r="69" stroke="#bbb" stroke-width="1.3" stroke-dasharray="4 4"/>
+<path d="M21 108 169 108" stroke="#ddd" stroke-width="1"/>
+<text x="181" y="113" fill="#d6453d" text-anchor="middle" font-style="italic">a</text>
+<path d="M132 172.1 58 43.9" stroke="#ddd" stroke-width="1"/>
+<text x="52" y="38.5" fill="#2e9e5b" text-anchor="middle" font-style="italic">b</text>
+<path d="M132 43.9 58 172.1" stroke="#ddd" stroke-width="1"/>
+<text x="52" y="187.5" fill="#0b85d7" text-anchor="middle" font-style="italic">c</text>
+<path d="M95 108 164 108" stroke="#e08a00" stroke-width="3" marker-end="url(#ae08a00)"/>
+<path d="M95 108 141 108" stroke="#d6453d" stroke-width="2.4" marker-end="url(#ad6453d)"/>
+<path d="M95 108 106.5 127.9" stroke="#2e9e5b" stroke-width="2.4" marker-end="url(#a2e9e5b)"/>
+<path d="M95 108 106.5 88.1" stroke="#0b85d7" stroke-width="2.4" marker-end="url(#a0b85d7)"/>
+<text x="95" y="232" fill="#333" text-anchor="middle"><tspan font-style="italic">ωt</tspan> = 0°</text>
+<circle cx="285" cy="108" r="69" stroke="#bbb" stroke-width="1.3" stroke-dasharray="4 4"/>
+<path d="M211 108 359 108" stroke="#ddd" stroke-width="1"/>
+<text x="371" y="113" fill="#d6453d" text-anchor="middle" font-style="italic">a</text>
+<path d="M322 172.1 248 43.9" stroke="#ddd" stroke-width="1"/>
+<text x="242" y="38.5" fill="#2e9e5b" text-anchor="middle" font-style="italic">b</text>
+<path d="M322 43.9 248 172.1" stroke="#ddd" stroke-width="1"/>
+<text x="242" y="187.5" fill="#0b85d7" text-anchor="middle" font-style="italic">c</text>
+<path d="M285 108 319.5 48.2" stroke="#e08a00" stroke-width="3" marker-end="url(#ae08a00)"/>
+<path d="M285 108 308 108" stroke="#d6453d" stroke-width="2.4" marker-end="url(#ad6453d)"/>
+<path d="M285 108 273.5 88.1" stroke="#2e9e5b" stroke-width="2.4" marker-end="url(#a2e9e5b)"/>
+<path d="M285 108 308 68.2" stroke="#0b85d7" stroke-width="2.4" marker-end="url(#a0b85d7)"/>
+<text x="285" y="232" fill="#333" text-anchor="middle"><tspan font-style="italic">ωt</tspan> = 60°</text>
+<circle cx="475" cy="108" r="69" stroke="#bbb" stroke-width="1.3" stroke-dasharray="4 4"/>
+<path d="M401 108 549 108" stroke="#ddd" stroke-width="1"/>
+<text x="561" y="113" fill="#d6453d" text-anchor="middle" font-style="italic">a</text>
+<path d="M512 172.1 438 43.9" stroke="#ddd" stroke-width="1"/>
+<text x="432" y="38.5" fill="#2e9e5b" text-anchor="middle" font-style="italic">b</text>
+<path d="M512 43.9 438 172.1" stroke="#ddd" stroke-width="1"/>
+<text x="432" y="187.5" fill="#0b85d7" text-anchor="middle" font-style="italic">c</text>
+<path d="M475 108 440.5 48.2" stroke="#e08a00" stroke-width="3" marker-end="url(#ae08a00)"/>
+<path d="M475 108 452 108" stroke="#d6453d" stroke-width="2.4" marker-end="url(#ad6453d)"/>
+<path d="M475 108 452 68.2" stroke="#2e9e5b" stroke-width="2.4" marker-end="url(#a2e9e5b)"/>
+<path d="M475 108 486.5 88.1" stroke="#0b85d7" stroke-width="2.4" marker-end="url(#a0b85d7)"/>
+<text x="475" y="232" fill="#333" text-anchor="middle"><tspan font-style="italic">ωt</tspan> = 120°</text>
+<circle cx="665" cy="108" r="69" stroke="#bbb" stroke-width="1.3" stroke-dasharray="4 4"/>
+<path d="M591 108 739 108" stroke="#ddd" stroke-width="1"/>
+<text x="751" y="113" fill="#d6453d" text-anchor="middle" font-style="italic">a</text>
+<path d="M702 172.1 628 43.9" stroke="#ddd" stroke-width="1"/>
+<text x="622" y="38.5" fill="#2e9e5b" text-anchor="middle" font-style="italic">b</text>
+<path d="M702 43.9 628 172.1" stroke="#ddd" stroke-width="1"/>
+<text x="622" y="187.5" fill="#0b85d7" text-anchor="middle" font-style="italic">c</text>
+<path d="M665 108 596 108" stroke="#e08a00" stroke-width="3" marker-end="url(#ae08a00)"/>
+<path d="M665 108 619 108" stroke="#d6453d" stroke-width="2.4" marker-end="url(#ad6453d)"/>
+<path d="M665 108 653.5 88.1" stroke="#2e9e5b" stroke-width="2.4" marker-end="url(#a2e9e5b)"/>
+<path d="M665 108 653.5 127.9" stroke="#0b85d7" stroke-width="2.4" marker-end="url(#a0b85d7)"/>
+<text x="665" y="232" fill="#333" text-anchor="middle"><tspan font-style="italic">ωt</tspan> = 180°</text>
+</svg>

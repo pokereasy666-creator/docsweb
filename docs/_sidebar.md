@@ -9,9 +9,13 @@
   - [3 电流闭环](/foc/current-loop.md)
   - [4 电机如何持续旋转](/foc/torque-rotation.md)
   - [5 开环速度控制](/foc/open-loop-velocity.md)
-  - [6 闭环位置控制](/foc/position-loop.md)
-    - [6.1 Kp 的计算与整定](/foc/position-kp.md)
-  - [7 常见疑问](/foc/faq.md)
+  - [6 PID 控制原理](/foc/pid.md)
+  - [7 闭环位置控制](/foc/position-loop.md)
+    - [7.1 Kp 的计算与整定](/foc/position-kp.md)
+  - [8 三环串级控制](/foc/cascade.md)
+    - [8.1 一次定位的完整过程](/foc/cascade-process.md)
+    - [8.2 各环的输出怎么算](/foc/loop-output.md)
+  - [9 常见疑问](/foc/faq.md)
 
 ---
 

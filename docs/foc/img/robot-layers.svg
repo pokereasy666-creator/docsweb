@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Segoe UI','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="15" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><marker id="a333" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#333"/></marker></defs>
+<text x="38" y="66" fill="#333" text-anchor="middle" font-size="14">前进 1 m</text>
+<path d="M70 61 94 61" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="96" y="34" width="120" height="54" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="156" y="57" fill="#333" text-anchor="middle">轨迹规划</text>
+<text x="156" y="77" fill="#666" text-anchor="middle" font-size="12">每一刻该到哪</text>
+<path d="M216 61 244 61" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="246" y="34" width="120" height="54" rx="4" fill="#fdf6ea" stroke="#e08a00" stroke-width="1.5"/>
+<text x="306" y="57" fill="#333" text-anchor="middle">换算</text>
+<text x="306" y="77" fill="#666" text-anchor="middle" font-size="12">距离 → 轮子转角</text>
+<path d="M366 61 394 61" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="396" y="34" width="130" height="54" rx="4" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="461" y="57" fill="#333" text-anchor="middle">三环控制</text>
+<text x="461" y="77" fill="#666" text-anchor="middle" font-size="12">位置、速度、电流</text>
+<path d="M526 61 564 61" stroke="#333" stroke-width="1.5" marker-end="url(#a333)"/>
+<rect x="566" y="34" width="150" height="54" rx="4" fill="#f6f6f6" stroke="#888" stroke-width="1.5"/>
+<text x="641" y="66" fill="#333" text-anchor="middle">电机和轮子</text>
+<path d="M600 88V146H461V90" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<text x="530" y="166" fill="#666" text-anchor="middle" font-size="13">编码器：轮子实际转角</text>
+<path d="M682 88V214H156V90" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a333)"/>
+<text x="420" y="234" fill="#666" text-anchor="middle" font-size="13">惯性传感器、激光雷达、相机：机器人实际位置</text>
+<rect x="205" y="268" width="14" height="14" rx="2" fill="#f4f9fd" stroke="#0b85d7" stroke-width="1.5"/>
+<text x="227" y="280" fill="#666" text-anchor="start" font-size="13">根据误差或限制做决定</text>
+<rect x="425" y="268" width="14" height="14" rx="2" fill="#fdf6ea" stroke="#e08a00" stroke-width="1.5"/>
+<text x="447" y="280" fill="#666" text-anchor="start" font-size="13">只做换算</text>
+</svg>

@@ -15,7 +15,10 @@
   - [8 三环串级控制](/foc/cascade.md)
     - [8.1 一次定位的完整过程](/foc/cascade-process.md)
     - [8.2 各环的输出怎么算](/foc/loop-output.md)
-  - [9 常见疑问](/foc/faq.md)
+    - [8.3 恒定转速与恒定转矩](/foc/speed-torque-modes.md)
+  - [9 目标与误差从哪里来](/foc/targets.md)
+  - [10 工程实例](/foc/applications.md)
+  - [11 常见疑问](/foc/faq.md)
 
 ---
 

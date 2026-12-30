@@ -255,6 +255,13 @@
     });
   }
 
+  // 中文字体的清单加载完再启用，见 index.html
+  const cjkFont = document.getElementById('cjk-font');
+  if (cjkFont) {
+    if (cjkFont.sheet) cjkFont.media = 'all';
+    else cjkFont.addEventListener('load', () => { cjkFont.media = 'all'; });
+  }
+
   const config = window.$docsify;
   config.markdown = markdown;
   // docsPlugin 要排在前面，后面的插件依赖它标出的当前文档

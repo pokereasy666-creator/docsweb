@@ -86,6 +86,19 @@ body.ed-enabled .markdown-section#main { margin-top: 72px; }
 .ed-form small { color: var(--muted-color); font-size: 13px; }
 .ed-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
+/* 账号 */
+.ed-account { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
+.ed-account section + section { border-top: 1px solid var(--border-color); }
+.ed-account section > h3 { margin: 0; padding: 16px 24px 0; font-size: 16px; font-weight: 600; }
+.ed-account section > form { padding: 12px 24px 24px; }
+.ed-account section > .ed-notice { margin: 0 24px 24px; border-radius: 4px; }
+.ed-users { margin: 8px 0 0; padding: 0 24px; list-style: none; }
+.ed-users li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 6px 0; }
+.ed-users small { flex: 1; min-width: 8em; }
+.ed-users span { display: flex; gap: 8px; }
+.ed-users .disabled b { color: var(--muted-color); text-decoration: line-through; }
+.ed-form .ed-new-user { grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; }
+
 /* 正文编辑 */
 .ed-page { width: calc(100vw - 32px); height: calc(100dvh - 32px); margin: auto; }
 .ed-page[open] { display: flex; flex-direction: column; }
@@ -162,6 +175,8 @@ body.ed-enabled .markdown-section#main { margin-top: 72px; }
 }
 
 @media (max-width: 700px) {
+  .ed-form .ed-new-user { grid-template-columns: 1fr auto; }
+  .ed-new-user > [for], .ed-new-user > #ed-new-name { grid-column: 1 / -1; }
   .ed-row { min-height: 44px; }
   .ed-row :is(button.ed-grip, button.ed-remove)[type] { width: 36px; height: 44px; }
   .ed-dialog input:not([type='checkbox']) { font-size: 16px; }

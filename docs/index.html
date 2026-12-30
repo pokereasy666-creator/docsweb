@@ -9,8 +9,8 @@
   <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="vendor/docsify/core.min.css">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <!-- 中文字体的清单有 150 KB，用 media 的写法让它不阻塞首屏 -->
-  <link rel="stylesheet" href="vendor/noto-sans-sc/index.css" media="print" onload="this.media='all'">
+  <!-- 中文字体的清单有 150 KB。先写成打印用，不阻塞首屏，再由 plugins.js 启用 -->
+  <link rel="stylesheet" href="vendor/noto-sans-sc/index.css" media="print" id="cjk-font">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/editor.css">
 </head>
@@ -43,7 +43,8 @@
         // 搜索索引缓存在访客浏览器里：线上 1 小时，本地预览不缓存
         maxAge: /^(localhost|127\.)/.test(location.hostname) ? 0 : 60 * 60 * 1000,
       },
-      // 在线编辑：保存时提交到哪个仓库、哪个分支、哪个目录。删掉这一项就关闭在线编辑
+      // 没有后端的静态网站（GitHub Pages）上，在线编辑提交到哪个仓库、哪个分支、哪个目录。
+      // 删掉这一项就关闭。用 npm start 打开时改用账号登录，不看这一项
       editor: { repo: 'pokereasy666-creator/docsweb', branch: 'main', dir: 'docs' },
       copyCode: { buttonText: '复制', successText: '已复制', errorText: '复制失败' },
     };
@@ -51,6 +52,8 @@
   <script src="vendor/katex/katex.min.js"></script>
   <script src="assets/plugins.js"></script>
   <script src="assets/editor.js"></script>
+  <script src="assets/editor-github.js"></script>
+  <script src="assets/editor-account.js"></script>
   <script src="vendor/docsify/docsify.min.js"></script>
   <script src="vendor/docsify/search.min.js"></script>
   <script src="vendor/docsify/zoom-image.min.js"></script>

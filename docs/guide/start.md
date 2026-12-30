@@ -2,16 +2,17 @@
 
 ## 本地预览
 
-需要 Node.js 20.11 或更高版本。在项目根目录执行：
+需要 Node.js 22.13 或更高版本。在项目根目录执行：
 
 ```bash
-npm install
 npm start
 ```
 
 打开 `http://localhost:3000`。没有构建步骤，改完 Markdown 刷新浏览器就能看到结果。
 
-不想装 Node.js 的话，用 Python 也可以：
+第一次启动时，终端会显示管理员的初始密码，用它登录后可以直接在网页上编辑，见 [在线编辑](edit.md)。
+
+只想预览、不想装 Node.js 的话，用 Python 也可以：
 
 ```bash
 python -m http.server 3000 -d docs
@@ -33,7 +34,9 @@ docs/
 │   ├── style.css     主题样式
 │   ├── theme.js      浅色 / 深色切换
 │   ├── plugins.js    公式、图注、文档切换、章节折叠、翻页
-│   └── editor.js     在线编辑（样式在 editor.css）
+│   ├── editor.js     在线编辑的界面（样式在 editor.css）
+│   ├── editor-account.js  用后端打开时：账号登录
+│   └── editor-github.js   线上网站：GitHub 令牌登录
 └── vendor/           第三方库和字体，不要手改
 ```
 

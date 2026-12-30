@@ -1,2 +1,6 @@
 node_modules/
 .DS_Store
+
+# 账号数据库和本机设置，不能提交
+data/
+.env

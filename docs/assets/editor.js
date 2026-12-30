@@ -1,17 +1,27 @@
-/* 在线编辑：登录后可以直接在网站上改正文和侧边栏，保存就是向 GitHub 提交一次。
+/* 在线编辑的界面：正文、侧边栏、新建文档。
  *
- * 没有后端。浏览器拿着编辑者自己的 GitHub 令牌直接调用 GitHub API，
- * 能不能写入由 GitHub 判断，令牌只发给 api.github.com。
+ * 登录和读写内容由另外两个文件负责，它们用 docsEditor.use() 把自己接进来：
+ *   editor-account.js  由后端（npm start）打开网站时使用，账号密码登录
+ *   editor-github.js   没有后端的静态网站（GitHub Pages）使用，GitHub 令牌登录
  *
- * 必须在 docsify.min.js 之前加载。仓库和分支在 index.html 的 editor 配置里。
+ * 必须在 docsify.min.js 之前加载。
  */
 (() => {
   const config = window.$docsify;
-  if (!config.editor) return;
-
-  const { repo, branch, dir } = config.editor;
   const SIDEBAR = '_sidebar.md';
   let vm; // Docsify 实例，插件初始化时赋值
+
+  /* 负责登录和读写的对象：
+   *   signedIn                  是否已登录
+   *   loginForm()               打开登录对话框
+   *   buttons()                 右上角工具条里“编辑侧边栏”后面的按钮
+   *   files()                   所有文件，Map：路径 → 版本
+   *   read(path, version)       读取文本
+   *   commit(message, changes)  一次保存多个文件，版本对不上时抛出 ConflictError
+   *                             change = { path, base, text | base64 | remove }，base 是开始编辑时的版本，null 表示当时不存在
+   *   committed(changes)、sidebar(text)、start(bar) 可以没有
+   */
+  let remote = null;
 
   // ---------- 小工具 ----------
 
@@ -60,171 +70,12 @@
     return path.endsWith('.md') ? path : `${path}.md`;
   }
 
-  // ---------- GitHub ----------
-
-  let token = null;
-  try {
-    token = store.get('token', sessionStorage) ?? store.get('token');
-  } catch { /* 存储被禁用时按未登录处理 */ }
+  class ConflictError extends Error {}
 
   // 新建文档后刷新，要直接打开正文编辑。只在页面加载时读一次：
   // 刷新之前旧页面还会触发一次导航，不能让它把标记用掉
-  let editOnLoad = Boolean(token) && store.get('edit', sessionStorage);
+  let editOnLoad = store.get('edit', sessionStorage);
   store.remove('edit');
-
-  class ConflictError extends Error {}
-
-  async function api(path, { method = 'GET', body, raw = false, auth = token } = {}) {
-    let res;
-    try {
-      // 不发送 X-GitHub-Api-Version：它不在 GitHub 文档列出的跨域允许请求头里
-      res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
-        method,
-        cache: 'no-store',
-        headers: {
-          Authorization: `Bearer ${auth}`,
-          Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
-          ...(body && { 'Content-Type': 'application/json' }),
-        },
-        body: body && JSON.stringify(body),
-      });
-    } catch {
-      throw new Error('连接不上 GitHub，请检查网络后重试。');
-    }
-    if (res.ok) return raw ? res.blob() : res.json();
-
-    const detail = await res.json().then(data => data.message, () => '');
-    const error = new Error(
-      res.status === 401 ? '令牌无效或已过期，请退出后重新登录。'
-        : res.status === 403 && /rate limit/i.test(detail) ? 'GitHub 请求太频繁，请过几分钟再试。'
-        : res.status === 403 || res.status === 404
-          ? `令牌没有写入 ${repo} 的权限。创建令牌时要选中这个仓库，并把 Contents 设为 Read and write。（GitHub：${detail}）`
-          : `GitHub 返回错误 ${res.status}：${detail}`,
-    );
-    error.status = res.status;
-    throw error;
-  }
-
-  /** 分支最新状态：提交、目录树，以及 docs/ 下每个文件的 blob sha */
-  async function snapshot() {
-    const ref = await api(`/git/ref/heads/${branch}`);
-    const commit = await api(`/git/commits/${ref.object.sha}`);
-    const { tree, truncated } = await api(`/git/trees/${commit.tree.sha}?recursive=1`);
-    // 清单不完整时会把已有文件当成新文件覆盖掉，宁可不让编辑
-    if (truncated) throw new Error('仓库文件太多，GitHub 没有返回完整清单，无法在线编辑。');
-    const files = new Map(
-      tree
-        .filter(item => item.type === 'blob' && item.path.startsWith(`${dir}/`))
-        .map(item => [item.path.slice(dir.length + 1), item.sha]),
-    );
-    return { commit: commit.sha, tree: commit.tree.sha, files };
-  }
-
-  async function readText(sha) {
-    const { content } = await api(`/git/blobs/${sha}`);
-    const bytes = Uint8Array.from(atob(content.replace(/\s/g, '')), c => c.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
-  }
-
-  /**
-   * 把多个文件的改动放进同一个提交。
-   * change = { path, base, text | base64 | remove }
-   * base 是开始编辑时的 blob sha（null 表示当时不存在），对不上说明别人改过。
-   */
-  async function commitChanges(message, changes, retry = true) {
-    const snap = await snapshot();
-    const conflict = changes.find(c => (snap.files.get(c.path) ?? null) !== c.base);
-    if (conflict) throw new ConflictError(conflict.path);
-
-    const tree = await Promise.all(
-      changes.map(async change => {
-        const entry = { path: `${dir}/${change.path}`, mode: '100644', type: 'blob' };
-        if (change.remove) return { ...entry, sha: null };
-        if (change.text != null) return { ...entry, content: change.text };
-        const blob = await api('/git/blobs', {
-          method: 'POST',
-          body: { content: change.base64, encoding: 'base64' },
-        });
-        return { ...entry, sha: blob.sha };
-      }),
-    );
-    const newTree = await api('/git/trees', { method: 'POST', body: { base_tree: snap.tree, tree } });
-    const commit = await api('/git/commits', {
-      method: 'POST',
-      body: { message, tree: newTree.sha, parents: [snap.commit] },
-    });
-    try {
-      await api(`/git/refs/heads/${branch}`, { method: 'PATCH', body: { sha: commit.sha } });
-    } catch (error) {
-      // 刚好有别的提交插进来：重新取最新状态再试一次，真有冲突会在上面抛出
-      if (error.status === 422 && retry) return commitChanges(message, changes, false);
-      throw error;
-    }
-  }
-
-  // ---------- 保存之后、上线之前 ----------
-  // GitHub Pages 要一两分钟才更新。这段时间编辑者看到的内容先用本机记下的版本，
-  // 等线上文件变成一致后再撤掉。只影响编辑者自己的浏览器。
-
-  const PENDING_TTL = 30 * 60 * 1000;
-
-  function getPending() {
-    const entries = Object.entries(store.get('pending') ?? {});
-    return Object.fromEntries(entries.filter(([, item]) => Date.now() - item.at < PENDING_TTL));
-  }
-
-  function addPending(changes) {
-    const pending = getPending();
-    for (const { path, text, remove } of changes) {
-      if (remove) delete pending[path];
-      else pending[path] = { text, at: Date.now() }; // 图片没有 text，只记录路径
-    }
-    store.set('pending', pending);
-  }
-
-  config.routes = {
-    ...config.routes,
-    '/.*': () => getPending()[currentFile()]?.text,
-  };
-
-  /** 还没上线的图片直接从仓库取 */
-  async function loadPendingImage(img) {
-    const base = new URL('.', location.href.split('#')[0]).pathname;
-    const path = decodeURIComponent(new URL(img.src).pathname).slice(base.length);
-    if (!token || img.dataset.pending || !(path in getPending())) return;
-    img.dataset.pending = path;
-    const blob = await api(`/contents/${dir}/${path}?ref=${encodeURIComponent(branch)}`, { raw: true });
-    img.src = URL.createObjectURL(new Blob([blob], { type: imageType(path) }));
-  }
-
-  async function watchDeploy(chip) {
-    const deadline = Date.now() + 10 * 60 * 1000;
-    while (Object.keys(getPending()).length) {
-      chip.textContent = '正在发布，约需 1–2 分钟';
-      chip.hidden = false;
-      await Promise.all(
-        Object.entries(getPending()).map(async ([path, item]) => {
-          // cache: 'reload' 会顺便刷新浏览器缓存，撤掉本机版本后不会又看到旧内容
-          const res = await fetch(path, { cache: 'reload' }).catch(() => null);
-          if (!res?.ok || (item.text != null && (await res.text()) !== item.text)) return;
-          const pending = getPending();
-          if (pending[path]?.at !== item.at) return; // 期间又保存过
-          delete pending[path];
-          store.set('pending', pending);
-        }),
-      );
-      if (!Object.keys(getPending()).length) {
-        chip.textContent = '已上线';
-        setTimeout(() => { chip.hidden = true; }, 5000);
-        return;
-      }
-      if (Date.now() > deadline) {
-        chip.textContent = '发布时间较长，可到 GitHub 的 Actions 页查看';
-        return;
-      }
-      await new Promise(resolve => { setTimeout(resolve, 8000); });
-    }
-  }
 
   // ---------- 对话框 ----------
 
@@ -257,7 +108,7 @@
     dialog.inert = true; // 保存期间不能继续输入，否则刷新后会丢
     setNotice(notice, '正在保存…');
     try {
-      await commitChanges(message, changes);
+      await remote.commit(message, changes);
     } catch (error) {
       dialog.inert = false;
       button.focus();
@@ -266,7 +117,7 @@
       return setNotice(notice, `${error.message} 在你编辑期间被改过。`, 'error', [
         ['用我的版本覆盖', async () => {
           try {
-            const { files } = await snapshot();
+            const files = await remote.files();
             changes.forEach(c => { c.base = files.get(c.path) ?? null; });
             // 要删除的文件已经不在了，就不用再删
             const rest = changes.filter(c => !(c.remove && c.base === null));
@@ -276,68 +127,13 @@
         ['放弃我的修改，载入最新版', reload],
       ]);
     }
-    addPending(changes);
+    remote.committed?.(changes);
     changes.forEach(c => store.remove(`draft:${c.path}`));
     dirty = false;
     if (goto) location.hash = goto;
     if (edit) store.set('edit', true, sessionStorage); // 刷新后直接打开正文编辑
     // Docsify 会缓存目录和标题结构，刷新一次最可靠
     location.reload();
-  }
-
-  // ---------- 登录 ----------
-
-  function openLogin() {
-    const owner = repo.split('/')[0];
-    const createUrl = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({
-      name: 'docsweb-edit',
-      description: `在线编辑 ${repo}`,
-      target_name: owner,
-      expires_in: '90',
-      contents: 'write',
-    })}`;
-    const notice = h('div', { hidden: true, role: 'status' });
-    const input = h('input', {
-      type: 'password', id: 'ed-token', required: true, autocomplete: 'off', placeholder: 'github_pat_…',
-    });
-    const remember = h('input', { type: 'checkbox' });
-    const submit = h('button', { type: 'submit', class: 'primary' }, '登录');
-
-    const form = h('form', {
-      async onsubmit(event) {
-        event.preventDefault();
-        const value = input.value.trim();
-        submit.disabled = true;
-        setNotice(notice, '正在验证…');
-        try {
-          // 公开仓库用任何令牌都能读，所以写一个不被引用的 blob 来确认写权限，不会产生提交
-          await api('/git/blobs', { method: 'POST', body: { content: 'login', encoding: 'utf-8' }, auth: value });
-        } catch (error) {
-          submit.disabled = false;
-          return setNotice(notice, error.message, 'error');
-        }
-        store.set('token', value, remember.checked ? localStorage : sessionStorage);
-        location.reload();
-      },
-    },
-      h('h2', {}, '登录后编辑'),
-      h('p', {}, '保存时网站会用你的 GitHub 令牌提交改动。令牌只存在这个浏览器里，只发给 GitHub。'),
-      h('ol', {},
-        h('li', {}, h('a', { href: createUrl, target: '_blank', rel: 'noopener' }, '打开令牌创建页'), '，名称和权限已经填好。'),
-        h('li', {}, 'Repository access 选 ', h('b', {}, 'Only select repositories'), '，再选中 ', h('b', {}, repo.split('/')[1]), '。'),
-        h('li', {}, '点页面底部的 ', h('b', {}, 'Generate token'), '，复制后粘贴到下面。'),
-      ),
-      h('label', { htmlFor: 'ed-token' }, 'GitHub 令牌'),
-      input,
-      h('label', { class: 'ed-check' }, remember, '在这台电脑上保持登录（公用电脑不要勾选）'),
-      notice,
-      h('div', { class: 'ed-actions' },
-        h('button', { type: 'button', onclick: () => dialog.close() }, '取消'),
-        submit,
-      ),
-    );
-    const dialog = openDialog('ed-form ed-login', '登录后编辑', form);
-    input.focus();
   }
 
   // ---------- 正文编辑 ----------
@@ -485,9 +281,9 @@
       setNotice(notice, '正在读取最新内容…');
       textarea.disabled = true;
       try {
-        const { files } = await snapshot();
+        const files = await remote.files();
         base = files.get(file) ?? null;
-        original = base ? await readText(base) : '';
+        original = base ? await remote.read(file, base) : '';
         const draft = useDraft ? store.get(draftKey) : null;
         if (!draft) store.remove(draftKey);
 
@@ -917,9 +713,9 @@
     async function load() {
       setNotice(notice, '正在读取最新目录…');
       try {
-        ({ files } = await snapshot());
+        files = await remote.files();
         base = files.get(SIDEBAR) ?? null;
-        const parsed = parseSidebar(base ? await readText(base) : '');
+        const parsed = parseSidebar(base ? await remote.read(SIDEBAR, base) : '');
         if (!parsed) {
           dialog.close();
           return openPageEditor(SIDEBAR);
@@ -1043,11 +839,11 @@
       button.disabled = true;
       setNotice(notice, '正在保存…');
       try {
-        const { files } = await snapshot();
+        const files = await remote.files();
         folders = readFolders(files);
         if (folders.has(path.toLowerCase())) throw new Error(`文件夹 ${path} 已经存在，请换一个名字。`);
         const base = files.get(SIDEBAR) ?? null;
-        const before = base ? (await readText(base)).trimEnd() : '';
+        const before = base ? (await remote.read(SIDEBAR, base)).trimEnd() : '';
         // 直接接在目录末尾，不重新生成整份目录，原有内容一个字都不动
         const text = `${before && `${before}\n\n---\n\n`}- ${escapeMarker(storeTitle(name))}\n  - [前言](/${path}/)\n`;
         button.disabled = false;
@@ -1087,7 +883,7 @@
     );
     title.focus();
     // 先取已有的文件夹名，用来避开重名。失败了也不要紧，提交时还会再查
-    snapshot().then(({ files }) => { folders = readFolders(files); suggest(); }, () => {});
+    remote.files().then(files => { folders = readFolders(files); suggest(); }, () => {});
   }
 
   // ---------- 入口 ----------
@@ -1096,42 +892,32 @@
     vm = instance;
 
     hook.init(() => {
+      if (!remote?.sidebar) return;
       // 侧边栏没有公开的内容钩子，只能包一层渲染方法
       const render = vm._renderSidebar;
-      vm._renderSidebar = function (text) {
-        return render.call(this, getPending()[SIDEBAR]?.text ?? text);
-      };
+      vm._renderSidebar = function (text) { return render.call(this, remote.sidebar(text)); };
     });
 
     hook.mounted(() => {
-      if (!token) {
+      if (!remote) return;
+      if (!remote.signedIn) {
         document.querySelector('.sidebar')?.append(
-          h('button', { type: 'button', class: 'ed-login-entry', onclick: openLogin }, '登录后编辑'),
+          h('button', { type: 'button', class: 'ed-login-entry', onclick: remote.loginForm }, '登录后编辑'),
         );
         return;
       }
-
-      const chip = h('span', { class: 'ed-chip', hidden: true, role: 'status' });
-      document.body.classList.add('ed-enabled');
-      document.body.append(
-        h('div', { class: 'ed-bar', role: 'toolbar', 'aria-label': '编辑' },
-          h('button', { type: 'button', class: 'primary', onclick: () => openPageEditor() }, '编辑本页'),
-          h('button', { type: 'button', onclick: openSidebarEditor }, '编辑侧边栏'),
-          h('button', {
-            type: 'button',
-            onclick() { store.remove('token'); location.reload(); },
-          }, '退出编辑'),
-          chip,
-        ),
+      const bar = h('div', { class: 'ed-bar', role: 'toolbar', 'aria-label': '编辑' },
+        h('button', { type: 'button', class: 'primary', onclick: () => openPageEditor() }, '编辑本页'),
+        h('button', { type: 'button', onclick: openSidebarEditor }, '编辑侧边栏'),
+        ...remote.buttons(),
       );
-      document.addEventListener('error', event => {
-        if (event.target.matches?.('#main img')) loadPendingImage(event.target).catch(() => {});
-      }, true);
-      watchDeploy(chip);
+      document.body.classList.add('ed-enabled');
+      document.body.append(bar);
+      remote.start?.(bar);
     });
 
     hook.doneEach(() => {
-      if (!token) return;
+      if (!remote?.signedIn) return;
       // 切换菜单和首页列表由 plugins.js 的 docsPlugin 每次重新生成，这里补上新建入口
       document.querySelectorAll('.doc-switch > ul, .doc-cards').forEach(list => {
         list.append(h('li', {}, h('button', { type: 'button', class: 'doc-new', onclick: openNewDocument }, '+ 新建文档')));
@@ -1142,6 +928,11 @@
       }
     });
   }
+
+  window.docsEditor = {
+    h, store, openDialog, setNotice, currentFile, imageType, ConflictError, SIDEBAR,
+    use(object) { remote = object; },
+  };
 
   // 排在 docsPlugin 之后
   config.plugins = [...(config.plugins ?? []), editorPlugin];

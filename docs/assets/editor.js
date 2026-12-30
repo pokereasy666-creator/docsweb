@@ -67,6 +67,11 @@
     token = store.get('token', sessionStorage) ?? store.get('token');
   } catch { /* 存储被禁用时按未登录处理 */ }
 
+  // 新建文档后刷新，要直接打开正文编辑。只在页面加载时读一次：
+  // 刷新之前旧页面还会触发一次导航，不能让它把标记用掉
+  let editOnLoad = Boolean(token) && store.get('edit', sessionStorage);
+  store.remove('edit');
+
   class ConflictError extends Error {}
 
   async function api(path, { method = 'GET', body, raw = false, auth = token } = {}) {
@@ -247,7 +252,7 @@
   }
 
   /** 保存公共流程：禁用按钮 → 提交 → 刷新页面；冲突时让编辑者选 */
-  async function save({ button, notice, message, changes, reload, goto }) {
+  async function save({ button, notice, message, changes, reload, goto, edit, onConflict }) {
     const dialog = button.closest('dialog');
     dialog.inert = true; // 保存期间不能继续输入，否则刷新后会丢
     setNotice(notice, '正在保存…');
@@ -257,6 +262,7 @@
       dialog.inert = false;
       button.focus();
       if (!(error instanceof ConflictError)) return setNotice(notice, error.message, 'error');
+      if (onConflict) return onConflict();
       return setNotice(notice, `${error.message} 在你编辑期间被改过。`, 'error', [
         ['用我的版本覆盖', async () => {
           try {
@@ -274,6 +280,7 @@
     changes.forEach(c => store.remove(`draft:${c.path}`));
     dirty = false;
     if (goto) location.hash = goto;
+    if (edit) store.set('edit', true, sessionStorage); // 刷新后直接打开正文编辑
     // Docsify 会缓存目录和标题结构，刷新一次最可靠
     location.reload();
   }
@@ -329,7 +336,7 @@
         submit,
       ),
     );
-    const dialog = openDialog('ed-login', '登录后编辑', form);
+    const dialog = openDialog('ed-form ed-login', '登录后编辑', form);
     input.focus();
   }
 
@@ -641,10 +648,21 @@
   const showTitle = title => title.replace(/^(\d*)\\([.)#>+*-])(?=\s)/, '$1$2').replace(/\\([[\]])/g, '$1');
   const storeTitle = value => value.trim().replace(/[[\]]/g, '\\$&');
 
+  /** 页面属于哪个文档：先找目录里列出它的，没有就按文件夹找 */
+  function findDocument(roots, file) {
+    if (file === 'README.md') return null;
+    const has = test => roots.find(root => isGroupNode(root)
+      && flatten(root.children).some(node => test(hrefToFile(node.href) ?? '')));
+    const folder = file.slice(0, file.lastIndexOf('/') + 1);
+    return has(path => path === file) ?? (folder && has(path => path.startsWith(folder))) ?? null;
+  }
+
   const FILE_RULE = /^(?:[A-Za-z0-9][\w-]*\/)*[A-Za-z0-9][\w-]*\.md$/;
 
+  /** 在文档里只编辑该文档的目录；在首页编辑全部文档，可以排序和移除 */
   async function openSidebarEditor() {
     let roots = [];
+    let scope = null; // 当前文档的节点；null 表示在首页，显示全部
     let files = new Map();
     let base = null;
     let original = '';
@@ -668,7 +686,8 @@
       const list = orphans();
       orphanBox.hidden = !list.length;
       orphanBox.replaceChildren(
-        h('label', { class: 'ed-check' }, removeFiles, `同时删除已移出目录的页面文件：${list.join('、')}`),
+        h('label', { class: 'ed-check' }, removeFiles,
+          `同时删除已移出目录的页面文件：${list.slice(0, 5).join('、')}${list.length > 5 ? ` 等 ${list.length} 个` : ''}`),
         h('small', {}, '不勾选的话文件会保留，只是目录里看不到，知道网址的人仍能打开。'),
       );
     }
@@ -685,16 +704,16 @@
     function mover(path, step) {
       const [list, i] = path.at(-1);
       const target = list[i + step];
-      if (path.length === 1) return target ? () => swapRoots(i, i + step) : null;
+      if (path.length === 1) return target && !scope ? () => swapRoots(i, i + step) : null;
       if (target) return () => { [list[i], list[i + step]] = [target, list[i]]; };
 
-      // 已经在这一层的头或尾：移出当前章节；在分组边缘则移到相邻分组
+      // 已经在这一层的头或尾：移出当前章节；在文档边缘则移到相邻文档
       const [upper, parentIndex] = path.at(-2);
       if (path.length > 2) {
         return () => upper.splice(parentIndex + (step > 0 ? 1 : 0), 0, ...list.splice(i, 1));
       }
       const next = roots[parentIndex + step];
-      if (!next || !isGroupNode(next)) return null;
+      if (scope || !next || !isGroupNode(next)) return null;
       return () => {
         const [node] = list.splice(i, 1);
         if (step > 0) next.children.unshift(node);
@@ -743,7 +762,7 @@
       const label = showTitle(node.title);
 
       const title = h('input', {
-        class: 'ed-title', value: label, 'aria-label': isGroup ? '分组标题' : '页面标题',
+        class: 'ed-title', value: label, 'aria-label': isGroup ? '文档标题' : '页面标题',
         oninput() {
           node.title = storeTitle(title.value);
           el.setAttribute('aria-label', title.value);
@@ -768,12 +787,12 @@
         onclick() { fn(); render(node, name); },
       }, text);
 
-      const addLabel = isGroup ? '在分组末尾加页面' : '在下方加页面';
+      const addLabel = isGroup ? '在文档末尾加页面' : '在下方加页面';
       const el = h('div', {
         class: `ed-row${isGroup ? ' group' : ''}`, style: `--depth:${path.length - 1}`, role: 'group', 'aria-label': label,
       },
         title,
-        fileInput ?? h('span', { class: 'ed-file' }, isGroup ? '分组' : node.href ?? '无链接'),
+        fileInput ?? h('span', { class: 'ed-file' }, isGroup ? '文档' : node.href ?? '无链接'),
         h('span', { class: 'ed-row-actions' },
           act('↑', '上移', mover(path, -1)),
           act('↓', '下移', mover(path, 1)),
@@ -784,13 +803,12 @@
             onclick: () => (isGroup ? addPage(node.children, node.children.length) : addPage(list, i + 1)),
           }, '+'),
           h('button', {
-            type: 'button', title: '移除', 'aria-label': '移除', 'data-act': '移除',
+            type: 'button', title: '移除', 'aria-label': '移除', 'data-act': '移除', disabled: node === scope,
             onclick() {
-              // 下级页面不跟着删，顶上来；分组的下级没有地方去，要先清空
-              if (isGroup && node.children.length) {
-                return setNotice(notice, `“${title.value}”里还有页面，请先移走或移除。`, 'error');
-              }
-              list.splice(i, 1, ...node.children);
+              const count = flatten(node.children).length;
+              if (isGroup && count && !confirm(`把文档“${title.value}”和它的 ${count} 个页面移出目录吗？点“保存”后才会生效。`)) return;
+              // 移除章节时下级页面顶上来，移除文档时一起移除
+              list.splice(i, 1, ...(isGroup ? [] : node.children));
               if (path.length === 1 && roots[0]) roots[0].divider = false;
               setNotice(notice, '');
               render();
@@ -805,6 +823,7 @@
       const rows = [];
       let focusRow;
       const walk = (list, parents) => list.forEach((node, i) => {
+        if (scope && !parents.length && node !== scope) return;
         const path = [...parents, [list, i]];
         const el = row(node, path);
         rows.push(el);
@@ -835,6 +854,9 @@
           return openPageEditor(SIDEBAR);
         }
         roots = parsed;
+        scope = findDocument(roots, currentFile());
+        newButton.hidden = Boolean(scope);
+        hint.hidden = !scope;
         original = serializeSidebar(roots);
         linkedBefore = linkedFiles();
         removeFiles.checked = false;
@@ -880,6 +902,14 @@
       if (!dirty || confirm('放弃对侧边栏的修改吗？')) dialog.close();
     }
 
+    const hint = h('span', { class: 'ed-hint', hidden: true }, '这里只显示当前文档。要给文档排序或移除文档，请回到首页再点“编辑侧边栏”。');
+    const newButton = h('button', {
+      type: 'button',
+      onclick() {
+        close();
+        if (!dialog.open) openNewDocument();
+      },
+    }, '+ 新建文档');
     const dialog = openDialog('ed-sidebar', '编辑侧边栏',
       h('header', {},
         h('b', { class: 'ed-path' }, '编辑侧边栏'),
@@ -889,14 +919,8 @@
       notice,
       tree,
       h('div', { class: 'ed-foot' },
-        h('button', {
-          type: 'button',
-          onclick() {
-            const node = { title: '新分组', href: null, children: [], divider: roots.length > 0 };
-            roots.push(node);
-            render(node);
-          },
-        }, '+ 新分组'),
+        newButton,
+        hint,
         orphanBox,
       ),
     );
@@ -908,6 +932,88 @@
     });
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
     await load();
+  }
+
+  // ---------- 新建文档 ----------
+
+  function openNewDocument() {
+    let auto = true; // 文件夹名跟随标题自动生成，手动改过就不再跟随
+    let folders = new Set();
+    const readFolders = files => new Set([...files.keys()].map(path => path.split('/')[0].toLowerCase()));
+
+    const notice = h('div', { hidden: true, role: 'status' });
+    const title = h('input', { id: 'ed-doc-title', required: true, autocomplete: 'off', placeholder: '例如：机器学习基础', oninput: suggest });
+    const folder = h('input', {
+      id: 'ed-doc-folder', required: true, autocomplete: 'off', spellcheck: false, placeholder: '例如：ml',
+      oninput() { auto = false; },
+    });
+    const button = h('button', { type: 'submit', class: 'primary' }, '创建并开始编辑');
+
+    function suggest() {
+      if (!auto) return;
+      const words = title.value.toLowerCase().match(/[a-z][a-z0-9]*/g);
+      const name = words?.join('-') ?? 'doc';
+      let result = name;
+      for (let n = 2; folders.has(result); n += 1) result = `${name}-${n}`;
+      folder.value = title.value.trim() && result;
+    }
+
+    async function submit(event) {
+      event?.preventDefault();
+      const name = title.value.trim();
+      const path = folder.value.trim();
+      if (!name) return setNotice(notice, '请填写文档标题。', 'error');
+      if (!/^[A-Za-z0-9][\w-]*$/.test(path)) {
+        return setNotice(notice, '文件夹名只能用英文字母、数字、- 和 _，并以字母或数字开头。', 'error');
+      }
+      button.disabled = true;
+      setNotice(notice, '正在保存…');
+      try {
+        const { files } = await snapshot();
+        folders = readFolders(files);
+        if (folders.has(path.toLowerCase())) throw new Error(`文件夹 ${path} 已经存在，请换一个名字。`);
+        const base = files.get(SIDEBAR) ?? null;
+        const before = base ? (await readText(base)).trimEnd() : '';
+        // 直接接在目录末尾，不重新生成整份目录，原有内容一个字都不动
+        const text = `${before && `${before}\n\n---\n\n`}- ${escapeMarker(storeTitle(name))}\n  - [前言](/${path}/)\n`;
+        button.disabled = false;
+        await save({
+          button,
+          notice,
+          message: `在线编辑：新建文档“${name}”`,
+          changes: [
+            { path: SIDEBAR, base, text },
+            { path: `${path}/README.md`, base: null, text: `# ${name}\n` },
+          ],
+          goto: `#/${path}/`,
+          edit: true,
+          onConflict: submit, // 目录刚好被别人改了：读最新的再接一次
+        });
+      } catch (error) {
+        button.disabled = false;
+        setNotice(notice, error.message, 'error');
+      }
+    }
+
+    const dialog = openDialog('ed-form ed-new', '新建文档',
+      h('form', { onsubmit: submit },
+        h('h2', {}, '新建文档'),
+        h('p', {}, '新文档有自己的侧边栏，和其他文档互不影响。'),
+        h('label', { htmlFor: 'ed-doc-title' }, '文档标题'),
+        title,
+        h('label', { htmlFor: 'ed-doc-folder' }, '文件夹名'),
+        folder,
+        h('small', {}, '会出现在网址里，创建后不方便改。建议用英文或拼音。'),
+        notice,
+        h('div', { class: 'ed-actions' },
+          h('button', { type: 'button', onclick: () => dialog.close() }, '取消'),
+          button,
+        ),
+      ),
+    );
+    title.focus();
+    // 先取已有的文件夹名，用来避开重名。失败了也不要紧，提交时还会再查
+    snapshot().then(({ files }) => { folders = readFolders(files); suggest(); }, () => {});
   }
 
   // ---------- 入口 ----------
@@ -949,7 +1055,20 @@
       }, true);
       watchDeploy(chip);
     });
+
+    hook.doneEach(() => {
+      if (!token) return;
+      // 切换菜单和首页列表由 plugins.js 的 docsPlugin 每次重新生成，这里补上新建入口
+      document.querySelectorAll('.doc-switch > ul, .doc-cards').forEach(list => {
+        list.append(h('li', {}, h('button', { type: 'button', class: 'doc-new', onclick: openNewDocument }, '+ 新建文档')));
+      });
+      if (editOnLoad) {
+        editOnLoad = false;
+        openPageEditor();
+      }
+    });
   }
 
-  config.plugins = [editorPlugin, ...(config.plugins ?? [])];
+  // 排在 docsPlugin 之后
+  config.plugins = [...(config.plugins ?? []), editorPlugin];
 })();

@@ -27,6 +27,57 @@
   --sidebar-toggle-margin-block: 16px;
   --sidebar-toggle-bg: #e0e0e0;
   --sidebar-toggle-color: #666;
+
+  --muted-color: #6f6f6f; /* 次要文字：页数、文件路径 */
+  --error-color: #a4262c;
+}
+
+/* 深色模式，由 theme.js 设置 data-theme。只用于屏幕，打印时仍是白底黑字 */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --theme-color: #58aeea;
+    --color-bg: #1b1e23;
+    --color-text: #d3d6da;
+    --strong-color: #f0f2f4;
+    --button-bg: #1673b3; /* 按钮上是白字，比链接色深一些才看得清 */
+    --mark-bg: #fde047;
+    --mark-color: #1b1e23;
+    --muted-color: #9aa1a9;
+    --error-color: #ff9c9c;
+
+    --sidebar-bg: #15171b;
+    --sidebar-border-color: #2c3036;
+    --sidebar-toggle-bg: #2c3036;
+    --sidebar-toggle-color: #a5abb3;
+
+    --codeblock-comment: #8393a0;
+    --codeblock-function: #f07178;
+    --codeblock-keyword: #7cc4f5;
+    --codeblock-operator: #ffcb6b;
+    --codeblock-property: #e0b060;
+    --codeblock-punctuation: #a5abb3;
+    --codeblock-selector: #b5d97a;
+    --codeblock-tag: #f07178;
+    --codeblock-variable: #ffcb6b;
+  }
+  :root[data-theme='dark']:has(body.sidebar-chevron-left) { --sidebar-chevron-collapsed-color: #6b727b; }
+
+  /* 提示框的浅色底换成跟随背景，只留彩色边框和图标 */
+  [data-theme='dark'] .markdown-section .callout { --callout-bg: var(--color-mono-1); }
+  [data-theme='dark'] .markdown-section .callout.note { --callout-border-color: #2a6a97; }
+  [data-theme='dark'] .markdown-section .callout.tip { --callout-border-color: #17736c; }
+  [data-theme='dark'] .markdown-section .callout.important { --callout-border-color: #6b3fc4; }
+  [data-theme='dark'] .markdown-section .callout.warning { --callout-border-color: #a16207; }
+  [data-theme='dark'] .markdown-section .callout.caution { --callout-border-color: #a32626; }
+
+  /* 示意图按白底画的。SVG 反转明暗并保持色相；PNG 等可能是照片，不能反转，
+     只补一层白底，免得透明背景上的黑线看不见 */
+  [data-theme='dark'] :is(.markdown-section img, .medium-zoom-image--opened) { background: #fff; }
+  [data-theme='dark'] :is(.markdown-section img, .medium-zoom-image--opened):is([src$='.svg'], [data-origin$='.svg']) {
+    background: none;
+    filter: invert(0.92) hue-rotate(180deg) brightness(1.2);
+  }
 }
 
 :root:has(body.sidebar-chevron-left) {
@@ -48,16 +99,43 @@
 }
 .site-sub { display: block; font-size: 22px; letter-spacing: 0.1em; }
 
+.sidebar .theme-toggle {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 7px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted-color);
+}
+.sidebar .theme-toggle:hover { color: var(--theme-color); }
+.theme-toggle svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-theme='dark'] .theme-toggle .moon, [data-theme='light'] .theme-toggle .sun { display: none; }
+
 /* ---------- 侧边栏：搜索框 ---------- */
 
 /* 搜索插件的样式在运行时插入，排在本文件之后，所以选择器都带上 .sidebar 提高优先级 */
-.sidebar .search { margin: 0 0 2rem; }
+.sidebar .search { margin: 0; }
 .sidebar .search input {
   height: 44px;
   padding-left: 50px;
   border-inline: 0;
   border-radius: 0;
-  background: #fff
+  background: var(--color-bg)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23999' stroke-width='1.5' stroke-linecap='round' viewBox='0 0 18 18'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m12.5 12.5 4 4'/%3E%3C/svg%3E")
     22px center / 18px no-repeat;
 }
@@ -66,17 +144,53 @@
 /* 有结果时隐藏插件写死的英文 “Found N results” */
 .sidebar .search .results-status:has(+ .results-panel:not(:empty)) { display: none; }
 
+/* ---------- 侧边栏：切换文档 ---------- */
+
+.sidebar .doc-switch { margin-bottom: 1.25rem; border-bottom: 1px solid var(--sidebar-border-color); font-size: var(--sidebar-font-size); }
+.doc-switch summary {
+  position: relative;
+  padding: 0.75em 40px 0.75em 20px;
+  color: var(--strong-color);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.doc-switch summary::-webkit-details-marker { display: none; }
+.doc-switch summary::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 6px);
+  right: 22px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted-color);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.doc-switch[open] summary::after { top: calc(50% - 2px); rotate: 225deg; }
+.doc-switch ul { margin: 0; padding: 0 0 0.6em; list-style: none; }
+.doc-switch :is(a, .doc-new) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.4em 20px;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font-size: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.doc-switch :is(a, .doc-new):hover { background: var(--color-mono-1); color: var(--theme-color); }
+.doc-switch a[aria-current] { color: var(--theme-color); }
+
 /* ---------- 侧边栏：目录 ---------- */
 
 .sidebar-nav { padding-bottom: 3rem; }
-.sidebar-nav > hr { margin: 1.75rem var(--_sidebar-inset); }
-.sidebar-nav > ul > li.group > p {
-  margin-bottom: 1.1em;
-  color: var(--strong-color);
-  font-weight: 600;
-}
-/* 分组标题下的第一级页面与标题左对齐 */
-.sidebar-nav > ul > li.group > ul { padding-left: 0; }
+/* 每个最外层分组是一个独立文档，标题已经显示在切换菜单里 */
+.sidebar-nav > hr, .sidebar-nav li.doc[hidden], .sidebar-nav li.doc > p { display: none; }
+.sidebar-nav > ul > li.doc { padding-top: 0; border-block: 0; }
+.sidebar-nav > ul > li.doc > ul { padding-left: 0; }
 .sidebar-nav li { position: relative; }
 body.sidebar-chevron-left .sidebar-nav [data-fold] > ul:not(.app-sub-sidebar) { margin-left: 16px; }
 body.sidebar-chevron-left .sidebar-nav li li > ul.app-sub-sidebar { margin-left: 32px; }
@@ -141,6 +255,35 @@ body.sidebar-chevron-left .sidebar-nav li li > ul.app-sub-sidebar { margin-left:
 
 .markdown-section .math { margin-block: 1.25rem; overflow-x: auto; overflow-y: hidden; }
 .markdown-section .math .katex-display { margin: 0; padding-block: 0.25rem; }
+
+/* 按钮上是白字，深色模式下主题色太浅 */
+.markdown-section .docsify-copy-code-button { background: var(--button-bg); }
+
+/* 首页的文档列表 */
+.markdown-section .doc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 2rem 0;
+  padding: 0;
+  list-style: none;
+}
+.markdown-section .doc-cards li { display: grid; margin: 0; }
+.doc-cards :is(a, .doc-new) {
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--color-mono-3);
+  border-radius: 6px;
+  background: none;
+  color: var(--strong-color);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+.doc-cards :is(a[href], .doc-new):hover { border-color: var(--theme-color); color: var(--theme-color); }
+.doc-cards .doc-new { border-style: dashed; color: var(--muted-color); font-weight: 400; }
+.doc-cards small { display: block; margin-top: 4px; color: var(--muted-color); font-size: 13px; font-weight: 400; }
 
 .markdown-section .pager {
   display: flex;

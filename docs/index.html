@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DocsWeb 文档</title>
-  <meta name="description" content="DocsWeb 文档站点">
+  <title>技术笔记</title>
+  <meta name="description" content="按领域整理的技术笔记">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="vendor/docsify/core.min.css">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="assets/style.css">
@@ -19,9 +20,9 @@
     // ===== 站点配置：改名称、搜索文案等都在这里 =====
     window.$docsify = {
       // 侧边栏顶部的站点名。想用图片 logo：把 name 改成不带标签的纯文字，再加一行 logo: 'assets/logo.svg'
-      name: '<span class="site-name">DOCS WEB</span><span class="site-sub">文档</span>',
+      name: '<span class="site-name">TECH NOTES</span><span class="site-sub">技术笔记</span>',
       nameLink: '#/',
-      pageTitleFormatter: () => 'DocsWeb 文档', // 浏览器标签页标题的后缀
+      pageTitleFormatter: () => '技术笔记', // 浏览器标签页标题的后缀
 
       loadSidebar: true,
       alias: { '/.*/_sidebar.md': '/_sidebar.md' }, // 所有目录共用同一份侧边栏

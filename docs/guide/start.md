@@ -26,12 +26,13 @@ python -m http.server 3000 -d docs
 docs/
 ├── index.html        站点配置
 ├── _sidebar.md       侧边栏目录
-├── README.md         首页（前言）
-├── foc/              示例教程，图片在 foc/img/
+├── README.md         首页，下方的文档列表自动生成
+├── foc/              FOC 算法基础，图片在 foc/img/
 ├── guide/            使用说明
 ├── assets/
 │   ├── style.css     主题样式
-│   ├── plugins.js    公式、图注、章节折叠、翻页
+│   ├── theme.js      浅色 / 深色切换
+│   ├── plugins.js    公式、图注、文档切换、章节折叠、翻页
 │   └── editor.js     在线编辑（样式在 editor.css）
 └── vendor/           第三方库，不要手改
 ```
@@ -43,4 +44,5 @@ docs/
 | 站点名称 | `docs/index.html` 里的 `name`、`pageTitleFormatter` 和 `<title>` |
 | 换成图片 logo | 把 `name` 改成不带标签的纯文字，例如 `name: '我的文档'`，再加一行 `logo: 'assets/logo.svg'` |
 | 主题色、字号、正文宽度 | `docs/assets/style.css` 开头的变量 |
+| 深色模式的颜色 | 同一个文件里 `data-theme='dark'` 下面的变量 |
 | 侧边栏里显示当前页的几级标题 | `docs/index.html` 里的 `subMaxLevel`，`0` 表示不显示 |

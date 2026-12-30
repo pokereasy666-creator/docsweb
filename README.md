@@ -17,9 +17,9 @@
 ```text
 docs/                 网站的全部文件，部署的就是这个目录
 ├── index.html        站点配置：站名、搜索、在线编辑
-├── _sidebar.md       侧边栏目录
+├── _sidebar.md       目录，最外层每一项是一个独立文档
 ├── README.md         首页
-├── foc/              示例教程
+├── foc/              FOC 算法基础
 ├── guide/            使用说明
 ├── assets/           样式和功能脚本
 ├── vendor/           第三方库，不要手改

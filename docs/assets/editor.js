@@ -657,209 +657,285 @@
     return has(path => path === file) ?? (folder && has(path => path.startsWith(folder))) ?? null;
   }
 
-  const FILE_RULE = /^(?:[A-Za-z0-9][\w-]*\/)*[A-Za-z0-9][\w-]*\.md$/;
+  const INDENT = 24; // 每一级缩进的像素，和 editor.css 一致
 
-  /** 在文档里只编辑该文档的目录；在首页编辑全部文档，可以排序和移除 */
+  /**
+   * 侧边栏编辑。在文档里编辑它的页面，在首页编辑文档列表。
+   * 编辑时把目录摊平成一行一行：depth 是层级，后面 depth 更大的行就是它的下级。
+   */
   async function openSidebarEditor() {
     let roots = [];
-    let scope = null; // 当前文档的节点；null 表示在首页，显示全部
+    let doc = null; // 当前文档；null 表示在首页，编辑的是文档列表
+    let rows = []; // { node, depth, created: 新加的页面, removed: 标记删除时收起来的下级行 }
+    let dividers = [];
     let files = new Map();
     let base = null;
     let original = '';
     let linkedBefore = new Set();
+    let cancelDrag = null;
 
     const notice = h('div', { hidden: true, role: 'status' });
+    const hint = h('p', { class: 'ed-hint' });
     const tree = h('div', { class: 'ed-tree' });
-    const orphanBox = h('div', { class: 'ed-orphans', hidden: true });
-    const removeFiles = h('input', { type: 'checkbox' });
+    const dropLine = h('div', { class: 'ed-drop', hidden: true });
     const saveButton = h('button', { type: 'button', class: 'primary', disabled: true, onclick: submit }, '保存');
 
+    // ----- 行 → 目录 -----
+
+    /** 下级行到哪里结束 */
+    function blockEnd(i) {
+      let end = i + 1;
+      while (rows[end]?.depth > rows[i].depth) end += 1;
+      return end;
+    }
+
+    /** 新页面的文件名按标题里的英文自动生成，和前面的页面放在同一个文件夹 */
+    function nameNewPages() {
+      const taken = new Set([...files.keys()].map(path => path.toLowerCase()));
+      const folderOf = row => /^.*\//.exec(hrefToFile(row.node.href) ?? '')?.[0];
+      let folder = rows.map(folderOf).find(Boolean) ?? 'pages/';
+      rows.forEach(row => {
+        folder = folderOf(row) ?? folder;
+        if (!row.created) return;
+        const name = row.node.title.toLowerCase().match(/[a-z][a-z0-9]*/g)?.join('-') ?? 'page';
+        let file = `${folder}${name}.md`;
+        for (let n = 2; taken.has(file.toLowerCase()); n += 1) file = `${folder}${name}-${n}.md`;
+        taken.add(file.toLowerCase());
+        row.node.file = file;
+      });
+    }
+
+    /** 把行写回 roots。标记删除的和没填标题的新页面不算 */
+    function build() {
+      const kept = rows.filter(row => !row.removed && (row.node.title || !row.created));
+      if (!doc) {
+        roots = kept.map(row => row.node);
+        // 分隔线属于位置，不跟着文档走
+        roots.forEach((node, i) => { node.divider = i > 0 && dividers[i]; });
+        return kept;
+      }
+      nameNewPages();
+      doc.children = [];
+      const stack = [];
+      kept.forEach(({ node, depth }) => {
+        while (stack.length && stack.at(-1).depth >= depth) stack.pop();
+        node.children = [];
+        (stack.at(-1)?.node ?? doc).children.push(node);
+        stack.push({ node, depth });
+      });
+      return kept;
+    }
+
     const linkedFiles = () => new Set(flatten(roots).map(n => n.file ?? hrefToFile(n.href)).filter(Boolean));
-    const orphans = () => {
+    /** 保存时要删除的页面文件 */
+    function goneFiles() {
       const now = linkedFiles();
       return [...linkedBefore].filter(f => !now.has(f) && files.has(f) && f !== 'README.md');
-    };
+    }
 
     function changed() {
+      build();
       dirty = serializeSidebar(roots) !== original;
+      const gone = goneFiles().length;
       saveButton.disabled = !dirty;
-      const list = orphans();
-      orphanBox.hidden = !list.length;
-      orphanBox.replaceChildren(
-        h('label', { class: 'ed-check' }, removeFiles,
-          `同时删除已移出目录的页面文件：${list.slice(0, 5).join('、')}${list.length > 5 ? ` 等 ${list.length} 个` : ''}`),
-        h('small', {}, '不勾选的话文件会保留，只是目录里看不到，知道网址的人仍能打开。'),
-      );
+      saveButton.textContent = gone ? `保存并删除 ${gone} 页` : '保存';
     }
 
-    // ----- 树操作。path 是从根到节点的 [所在列表, 下标] -----
+    // ----- 移动。others 是去掉被移动的行（连同下级）之后剩下的行，index 是插入位置 -----
 
-    const swapRoots = (a, b) => {
-      [roots[a], roots[b]] = [roots[b], roots[a]];
-      // 分隔线属于位置，不跟着分组走
-      [roots[a].divider, roots[b].divider] = [roots[b].divider, roots[a].divider];
-    };
+    function othersOf(row) {
+      const start = rows.indexOf(row);
+      return { start, others: [...rows.slice(0, start), ...rows.slice(blockEnd(start))] };
+    }
 
-    /** 返回移动函数，不能移动时返回 null，按钮据此置灰 */
-    function mover(path, step) {
-      const [list, i] = path.at(-1);
-      const target = list[i + step];
-      if (path.length === 1) return target && !scope ? () => swapRoots(i, i + step) : null;
-      if (target) return () => { [list[i], list[i + step]] = [target, list[i]]; };
+    /** 这个位置允许的层级：最深是上一行的下级，最浅不能让下一行没了上级 */
+    function fitDepth(others, index, depth) {
+      const above = others.slice(0, index).findLast(row => !row.removed);
+      const below = others.slice(index).find(row => !row.removed);
+      const deepest = doc && above ? above.depth + 1 : 0;
+      return Math.min(Math.max(depth, below?.depth ?? 0), deepest);
+    }
 
-      // 已经在这一层的头或尾：移出当前章节；在文档边缘则移到相邻文档
-      const [upper, parentIndex] = path.at(-2);
-      if (path.length > 2) {
-        return () => upper.splice(parentIndex + (step > 0 ? 1 : 0), 0, ...list.splice(i, 1));
+    function moveTo(row, index, depth) {
+      const start = rows.indexOf(row);
+      const block = rows.splice(start, blockEnd(start) - start);
+      const shift = depth - row.depth;
+      block.forEach(item => { item.depth += shift; });
+      rows.splice(index, 0, ...block);
+      render();
+      row.el.querySelector('.ed-grip').focus();
+    }
+
+    function startDrag(event, row) {
+      if (event.button !== 0) return;
+      const grip = event.currentTarget;
+      const { start, others } = othersOf(row);
+      const block = rows.slice(start, blockEnd(start));
+      const from = event.clientX;
+      let { clientX: x, clientY: y } = event;
+      let target = null;
+      let frame = 0;
+
+      function track() {
+        const box = tree.getBoundingClientRect();
+        if (y < box.top + 30) tree.scrollTop -= 8;
+        if (y > box.bottom - 30) tree.scrollTop += 8;
+        const index = others.filter(({ el }) => {
+          const { top, height } = el.getBoundingClientRect();
+          return y > top + height / 2;
+        }).length;
+        const depth = fitDepth(others, index, row.depth + Math.round((x - from) / INDENT));
+        target = { index, depth };
+        const above = others[index - 1]?.el;
+        dropLine.style.top = `${above ? above.offsetTop + above.offsetHeight : others[0]?.el.offsetTop ?? 0}px`;
+        dropLine.style.setProperty('--depth', depth);
+        frame = requestAnimationFrame(track);
       }
-      const next = roots[parentIndex + step];
-      if (scope || !next || !isGroupNode(next)) return null;
-      return () => {
-        const [node] = list.splice(i, 1);
-        if (step > 0) next.children.unshift(node);
-        else next.children.push(node);
-      };
+
+      function stop(commit) {
+        cancelAnimationFrame(frame);
+        cancelDrag = null;
+        grip.onpointermove = grip.onpointerup = grip.onlostpointercapture = null;
+        dropLine.hidden = true;
+        tree.classList.remove('dragging');
+        block.forEach(item => item.el.classList.remove('dragged'));
+        if (commit && target && (target.index !== start || target.depth !== row.depth)) moveTo(row, target.index, target.depth);
+      }
+
+      cancelDrag = () => stop(false);
+      grip.setPointerCapture(event.pointerId);
+      grip.onpointermove = e => { ({ clientX: x, clientY: y } = e); };
+      grip.onpointerup = () => { cancelAnimationFrame(frame); track(); stop(true); };
+      grip.onlostpointercapture = cancelDrag;
+      block.forEach(item => item.el.classList.add('dragged'));
+      tree.classList.add('dragging');
+      dropLine.hidden = false;
+      track();
     }
 
-    function indenter(path) {
-      const [list, i] = path.at(-1);
-      return path.length > 1 && i > 0 ? () => list[i - 1].children.push(...list.splice(i, 1)) : null;
+    /** 不方便拖动时，选中手柄用方向键移动 */
+    function moveByKey(event, row) {
+      const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const { start, others } = othersOf(row);
+      const index = Math.min(Math.max(start + step[0], 0), others.length);
+      const depth = fitDepth(others, index, row.depth + step[1]);
+      if (index !== start || depth !== row.depth) moveTo(row, index, depth);
     }
 
-    function outdenter(path) {
-      if (path.length < 3) return null;
-      const [list, i] = path.at(-1);
-      const [upper, parentIndex] = path.at(-2);
-      return () => upper.splice(parentIndex + 1, 0, ...list.splice(i, 1));
+    // ----- 添加、删除、恢复 -----
+
+    function addPage(index, depth) {
+      const row = { node: { title: '', href: null, children: [] }, depth, created: true };
+      rows.splice(index, 0, row);
+      render();
+      row.el.querySelector('input').focus();
+      row.el.scrollIntoView({ block: 'nearest' });
     }
 
-    // ----- 新页面的文件名 -----
-
-    function suggestFile(title, folder, node) {
-      const taken = new Set([...files.keys(), ...flatten(roots).filter(n => n !== node).map(n => n.file)]);
-      const words = title.toLowerCase().match(/[a-z][a-z0-9]*/g);
-      const name = words?.join('-') ?? 'page';
-      let result = `${folder}${name}.md`;
-      for (let n = 2; taken.has(result); n += 1) result = `${folder}${name}-${n}.md`;
-      return result;
+    function remove(row) {
+      const i = rows.indexOf(row);
+      const below = rows.splice(i + 1, blockEnd(i) - i - 1);
+      const discard = row.created && !below.length;
+      if (discard) rows.splice(i, 1);
+      else row.removed = below;
+      render();
+      (discard ? addButton : row.el.querySelector('button')).focus();
     }
 
-    function addPage(list, index) {
-      const near = [...list.slice(0, index).reverse(), ...list.slice(index)]
-        .map(n => n.file ?? hrefToFile(n.href)).find(f => f?.includes('/'));
-      const folder = near ? near.slice(0, near.lastIndexOf('/') + 1) : 'pages/';
-      const node = { title: '新页面', href: null, children: [], folder, auto: true };
-      node.file = suggestFile(node.title, folder, node);
-      list.splice(index, 0, node);
-      render(node);
+    function restore(row) {
+      rows.splice(rows.indexOf(row) + 1, 0, ...row.removed);
+      row.removed = null;
+      // 删除期间周围可能调整过，层级对不上的收回来
+      let deepest = 0;
+      rows.forEach(item => {
+        item.depth = Math.min(item.depth, deepest);
+        if (!item.removed) deepest = item.depth + 1;
+      });
+      render();
+      row.el.querySelector('input').focus();
     }
 
     // ----- 渲染 -----
 
-    function row(node, path) {
-      const [list, i] = path.at(-1);
-      const isGroup = path.length === 1 && isGroupNode(node);
-      const label = showTitle(node.title);
-
-      const title = h('input', {
-        class: 'ed-title', value: label, 'aria-label': isGroup ? '文档标题' : '页面标题',
-        oninput() {
-          node.title = storeTitle(title.value);
-          el.setAttribute('aria-label', title.value);
-          if (node.auto) {
-            node.file = suggestFile(title.value, node.folder, node);
-            fileInput.value = node.file;
-          }
-          changed();
+    function titleInput(node, label, onEnter) {
+      const input = h('input', {
+        class: 'ed-title', value: showTitle(node.title), 'aria-label': label, placeholder: '输入标题',
+        oninput() { node.title = storeTitle(input.value); changed(); },
+        onkeydown(event) {
+          // 中文输入法用回车上屏时不算
+          if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+          event.preventDefault();
+          if (doc && input.value.trim()) onEnter();
         },
       });
-      const fileInput = node.file && h('input', {
-        class: 'ed-file', value: node.file, spellcheck: false, 'aria-label': '文件路径', title: '新文件的路径，只能用英文字母、数字、- 和 _',
-        oninput() {
-          node.auto = false;
-          node.file = fileInput.value.trim();
-          changed();
-        },
-      });
-
-      const act = (text, name, fn) => h('button', {
-        type: 'button', title: name, 'aria-label': name, 'data-act': name, disabled: !fn,
-        onclick() { fn(); render(node, name); },
-      }, text);
-
-      const addLabel = isGroup ? '在文档末尾加页面' : '在下方加页面';
-      const el = h('div', {
-        class: `ed-row${isGroup ? ' group' : ''}`, style: `--depth:${path.length - 1}`, role: 'group', 'aria-label': label,
-      },
-        title,
-        fileInput ?? h('span', { class: 'ed-file' }, isGroup ? '文档' : node.href ?? '无链接'),
-        h('span', { class: 'ed-row-actions' },
-          act('↑', '上移', mover(path, -1)),
-          act('↓', '下移', mover(path, 1)),
-          act('←', '提高一级', outdenter(path)),
-          act('→', '降低一级', indenter(path)),
-          h('button', {
-            type: 'button', title: addLabel, 'aria-label': addLabel, 'data-act': '加页面',
-            onclick: () => (isGroup ? addPage(node.children, node.children.length) : addPage(list, i + 1)),
-          }, '+'),
-          h('button', {
-            type: 'button', title: '移除', 'aria-label': '移除', 'data-act': '移除', disabled: node === scope,
-            onclick() {
-              const count = flatten(node.children).length;
-              if (isGroup && count && !confirm(`把文档“${title.value}”和它的 ${count} 个页面移出目录吗？点“保存”后才会生效。`)) return;
-              // 移除章节时下级页面顶上来，移除文档时一起移除
-              list.splice(i, 1, ...(isGroup ? [] : node.children));
-              if (path.length === 1 && roots[0]) roots[0].divider = false;
-              setNotice(notice, '');
-              render();
-            },
-          }, '×'),
-        ),
-      );
-      return el;
+      return input;
     }
 
-    function render(focusNode, action) {
-      const rows = [];
-      let focusRow;
-      const walk = (list, parents) => list.forEach((node, i) => {
-        if (scope && !parents.length && node !== scope) return;
-        const path = [...parents, [list, i]];
-        const el = row(node, path);
-        rows.push(el);
-        if (node === focusNode) focusRow = el;
-        walk(node.children, path);
-      });
-      walk(roots, []);
-      tree.replaceChildren(...rows);
-      changed();
-      if (focusRow) {
-        const button = action && focusRow.querySelector(`[data-act="${action}"]:not(:disabled)`);
-        const target = button ?? focusRow.querySelector('.ed-title');
-        target.focus();
-        if (!action) target.select();
-        focusRow.scrollIntoView({ block: 'nearest' });
+    function renderRow(row) {
+      const { node, depth } = row;
+      const title = showTitle(node.title);
+      const pages = doc ? 0 : flatten(node.children).length;
+      if (row.removed) {
+        const below = row.removed.length;
+        return h('div', { class: 'ed-row removed', style: `--depth:${depth}` },
+          h('s', { class: 'ed-title' }, title),
+          (below > 0 || pages > 0) && h('small', {}, below ? `连同下级 ${below} 页` : `连同 ${pages} 页`),
+          h('button', { type: 'button', onclick: () => restore(row) }, '恢复'),
+        );
       }
+      return h('div', { class: 'ed-row', style: `--depth:${depth}` },
+        h('button', {
+          type: 'button', class: 'ed-grip', title: '拖动调整位置', 'aria-label': `移动“${title}”，可以用方向键`,
+          onpointerdown: event => startDrag(event, row),
+          onkeydown: event => moveByKey(event, row),
+        }),
+        titleInput(node, doc ? '页面标题' : '文档标题', () => {
+          const i = rows.indexOf(row);
+          addPage(i + 1, Math.max(depth, rows[i + 1]?.depth ?? 0));
+        }),
+        pages > 0 && h('small', {}, `${pages} 页`),
+        h('button', { type: 'button', class: 'ed-remove', title: '删除', 'aria-label': `删除“${title}”`, onclick: () => remove(row) }, '×'),
+      );
     }
+
+    function render() {
+      const { scrollTop } = tree;
+      rows.forEach(row => { row.el = renderRow(row); });
+      tree.replaceChildren(
+        ...(doc ? [h('div', { class: 'ed-row doc' }, titleInput(doc, '文档标题', () => addPage(0, 0)))] : []),
+        ...rows.map(row => row.el),
+        dropLine,
+      );
+      tree.scrollTop = scrollTop;
+      changed();
+    }
+
+    // ----- 读取和保存 -----
 
     async function load() {
       setNotice(notice, '正在读取最新目录…');
       try {
         ({ files } = await snapshot());
         base = files.get(SIDEBAR) ?? null;
-        const text = base ? await readText(base) : '';
-        const parsed = parseSidebar(text);
+        const parsed = parseSidebar(base ? await readText(base) : '');
         if (!parsed) {
           dialog.close();
           return openPageEditor(SIDEBAR);
         }
         roots = parsed;
-        scope = findDocument(roots, currentFile());
-        newButton.hidden = Boolean(scope);
-        hint.hidden = !scope;
+        dividers = roots.map(node => node.divider);
         original = serializeSidebar(roots);
         linkedBefore = linkedFiles();
-        removeFiles.checked = false;
+        doc = findDocument(roots, currentFile());
+        const walk = (nodes, depth) => nodes.flatMap(node => [{ node, depth }, ...walk(node.children, depth + 1)]);
+        rows = doc ? walk(doc.children, 0) : roots.map(node => ({ node, depth: 0 }));
+        hint.textContent = doc
+          ? '点标题直接改名，按回车在下面加一页。拖动左边的圆点排序，往左右拖改变层级。'
+          : '点标题直接改名，拖动左边的圆点排序。要编辑某个文档的页面，先打开那个文档。';
+        addButton.textContent = doc ? '+ 添加页面' : '+ 新建文档';
+        addButton.hidden = false;
         setNotice(notice, '');
         render();
       } catch (error) {
@@ -868,32 +944,31 @@
     }
 
     async function submit() {
-      const nodes = flatten(roots);
-      const created = nodes.filter(n => n.file);
-      if (nodes.some(n => !n.title)) return setNotice(notice, '有标题是空的，请补上或移除那一行。', 'error');
-      const wrong = created.find(n => !FILE_RULE.test(n.file));
-      if (wrong) {
-        return setNotice(notice, `文件路径“${wrong.file}”不对。只能用英文字母、数字、- 和 _，以 .md 结尾，例如 foc/svpwm.md。`, 'error');
+      const kept = build();
+      const untitled = rows.some((row, i) => !row.removed && !row.node.title && !(row.created && blockEnd(i) === i + 1));
+      if (untitled || (doc && !doc.title)) return setNotice(notice, '有标题是空的，请补上。', 'error');
+      if (!kept.length) {
+        return setNotice(notice, doc
+          ? '文档里至少要留一页。要删除整个文档，请回到首页再点“编辑侧边栏”。'
+          : '至少要留一个文档。', 'error');
       }
-      const paths = created.map(n => n.file);
-      const repeated = paths.find((p, i) => paths.indexOf(p) !== i);
-      if (repeated) return setNotice(notice, `有两个新页面都用了 ${repeated}，请改掉一个。`, 'error');
+      const removed = goneFiles();
+      const removedDocs = doc ? [] : rows.filter(row => row.removed).map(row => `“${showTitle(row.node.title)}”`);
+      if (removedDocs.length && !confirm(`确定删除文档${removedDocs.join('、')}和其中的 ${removed.length} 个页面吗？`)) return;
 
-      // 路径已有文件时只加链接，不覆盖原内容
-      const newPages = created.filter(n => !files.has(n.file));
-      const removed = removeFiles.checked ? orphans() : [];
+      const created = kept.filter(row => row.created).map(row => row.node);
       await save({
         button: saveButton,
         notice,
         message: '在线编辑：侧边栏',
         changes: [
           { path: SIDEBAR, base, text: serializeSidebar(roots) },
-          ...newPages.map(n => ({ path: n.file, base: null, text: `# ${showTitle(n.title)}\n` })),
+          ...created.map(node => ({ path: node.file, base: null, text: `# ${showTitle(node.title)}\n` })),
           ...removed.map(path => ({ path, base: files.get(path), remove: true })),
         ],
         reload: load,
-        goto: newPages[0]
-          ? `#/${newPages[0].file.replace(/\.md$/, '')}`
+        goto: created[0]
+          ? `#/${created[0].file.replace(/\.md$/, '')}`
           : removed.includes(currentFile()) && '#/',
       });
     }
@@ -902,14 +977,15 @@
       if (!dirty || confirm('放弃对侧边栏的修改吗？')) dialog.close();
     }
 
-    const hint = h('span', { class: 'ed-hint', hidden: true }, '这里只显示当前文档。要给文档排序或移除文档，请回到首页再点“编辑侧边栏”。');
-    const newButton = h('button', {
+    const addButton = h('button', {
       type: 'button',
+      hidden: true,
       onclick() {
+        if (doc) return addPage(rows.length, 0);
         close();
         if (!dialog.open) openNewDocument();
       },
-    }, '+ 新建文档');
+    });
     const dialog = openDialog('ed-sidebar', '编辑侧边栏',
       h('header', {},
         h('b', { class: 'ed-path' }, '编辑侧边栏'),
@@ -917,18 +993,16 @@
         saveButton,
       ),
       notice,
+      hint,
       tree,
-      h('div', { class: 'ed-foot' },
-        newButton,
-        hint,
-        orphanBox,
-      ),
+      h('footer', {}, addButton),
     );
     // 浏览器只允许拦截一次 cancel，连按两次 Esc 会直接关闭，所以在按键时就处理
     dialog.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || event.isComposing) return;
       event.preventDefault();
-      close();
+      if (cancelDrag) cancelDrag();
+      else close();
     });
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
     await load();

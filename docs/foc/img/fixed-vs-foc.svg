@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" font-family="'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="15" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Segoe UI','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="15" fill="none" stroke-linecap="round" stroke-linejoin="round">
 <defs><marker id="ae08a00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#e08a00"/></marker><marker id="a999" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 10 5 0 9z" fill="#999"/></marker></defs>
 <text x="66" y="78" fill="#333" text-anchor="middle" font-weight="600">磁场固定</text>
 <text x="66" y="100" fill="#666" text-anchor="middle" font-size="13">电流恒定不变</text>

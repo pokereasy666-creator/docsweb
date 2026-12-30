@@ -22,7 +22,7 @@ docs/                 网站的全部文件，部署的就是这个目录
 ├── foc/              FOC 算法基础
 ├── guide/            使用说明
 ├── assets/           样式和功能脚本
-├── vendor/           第三方库，不要手改
+├── vendor/           第三方库和字体，不要手改
 └── .nojekyll         空文件，不能删
 scripts/vendor.mjs    把第三方库复制到 docs/vendor/
 ```
@@ -272,7 +272,7 @@ git push
 
 ## 升级第三方库
 
-第三方库都放在 `docs/vendor/`，不依赖外部 CDN。升级时先改 `package.json` 里的版本号，再执行：
+第三方库和字体都放在 `docs/vendor/`，不依赖外部 CDN。升级时先改 `package.json` 里的版本号，再执行：
 
 ```bash
 npm install

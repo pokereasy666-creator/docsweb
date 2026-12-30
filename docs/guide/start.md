@@ -34,7 +34,7 @@ docs/
 │   ├── theme.js      浅色 / 深色切换
 │   ├── plugins.js    公式、图注、文档切换、章节折叠、翻页
 │   └── editor.js     在线编辑（样式在 editor.css）
-└── vendor/           第三方库，不要手改
+└── vendor/           第三方库和字体，不要手改
 ```
 
 ## 常用配置
@@ -43,6 +43,6 @@ docs/
 | --- | --- |
 | 站点名称 | `docs/index.html` 里的 `name`、`pageTitleFormatter` 和 `<title>` |
 | 换成图片 logo | 把 `name` 改成不带标签的纯文字，例如 `name: '我的文档'`，再加一行 `logo: 'assets/logo.svg'` |
-| 主题色、字号、正文宽度 | `docs/assets/style.css` 开头的变量 |
+| 主题色、字体、字号、正文宽度 | `docs/assets/style.css` 开头的变量 |
 | 深色模式的颜色 | 同一个文件里 `data-theme='dark'` 下面的变量 |
 | 侧边栏里显示当前页的几级标题 | `docs/index.html` 里的 `subMaxLevel`，`0` 表示不显示 |

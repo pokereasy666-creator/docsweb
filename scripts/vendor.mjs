@@ -1,6 +1,6 @@
 // 把前端依赖从 node_modules 复制到 docs/vendor，站点运行时不依赖 CDN。
 // 升级依赖：改 package.json 版本号 → npm install → npm run vendor
-import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 
 const from = new URL('../node_modules/', import.meta.url);
 const to = new URL('../docs/vendor/', import.meta.url);
@@ -30,6 +30,19 @@ for (const lang of languages) {
 // 浏览器都支持 woff2，katex.min.css 里列出的 woff / ttf 后备格式不会被请求。
 for (const font of readdirSync(new URL('katex/dist/fonts/', from))) {
   if (font.endsWith('.woff2')) files[`katex/dist/fonts/${font}`] = `katex/fonts/${font}`;
+}
+
+// 非 Apple 设备用的字体（OFL 许可）：西文 Inter，中文思源黑体。
+// 中文按字频切成约一百个小文件，浏览器只下载页面用到的那些。
+const inter = '@fontsource-variable/inter';
+const notoSans = '@fontsource-variable/noto-sans-sc';
+for (const subset of ['latin', 'greek']) {
+  files[`${inter}/files/inter-${subset}-opsz-normal.woff2`] = `inter/inter-${subset}.woff2`;
+}
+files[`${inter}/LICENSE`] = 'inter/LICENSE';
+for (const name of ['index.css', 'LICENSE']) files[`${notoSans}/${name}`] = `noto-sans-sc/${name}`;
+for (const [, name] of readFileSync(new URL(`${notoSans}/index.css`, from), 'utf8').matchAll(/url\(\.\/(files\/[^)]+)\)/g)) {
+  files[`${notoSans}/${name}`] = `noto-sans-sc/${name}`;
 }
 
 rmSync(to, { recursive: true, force: true });

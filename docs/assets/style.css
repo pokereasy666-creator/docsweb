@@ -1,9 +1,28 @@
 /* 在 docsify core 主题之上的定制。改配色先看 :root 里的变量。 */
 
+/* 字体和 Apple 官网一致：Apple 设备直接用系统自带的 San Francisco 和苹方。
+   Apple 的许可不允许把这两套字体放到网站上，所以其他设备用相近的开源字体：
+   西文 Inter，中文思源黑体（Noto Sans SC）。Apple 设备不会下载它们。
+   中文引号、破折号、省略号不在 Inter 的范围里，由中文字体显示成全角。 */
+@font-face {
+  font-family: 'Inter';
+  src: url('../vendor/inter/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../vendor/inter/inter-greek.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0370-03FF;
+}
+
 :root {
   --theme-color: #0b85d7;
   --color-text: #3b3b3b;
-  --font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'PingFang SC', 'Noto Sans SC Variable', 'Microsoft YaHei', sans-serif;
   --font-weight: 400;
   --line-height: 1.75;
   --modular-scale: 1.2;
@@ -92,12 +111,11 @@
 .sidebar .app-name img { margin-inline: auto; }
 .site-name {
   display: block;
-  font-size: 27px;
-  font-style: italic;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
-.site-sub { display: block; font-size: 22px; letter-spacing: 0.1em; }
+.site-sub { display: block; font-size: 20px; font-weight: 600; }
 
 .sidebar .theme-toggle {
   position: absolute;
